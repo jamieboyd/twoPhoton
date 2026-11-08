@@ -1,7 +1,7 @@
 ﻿#pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3				// Use modern global access method and strict wave access
 #pragma DefaultTab={3,20,4}		// Set default tab width in Igor Pro 9 and later
-#pragma version = 2.1  			// Last Modified: 2026/10/24 by Jamie Boyd.
+#pragma version = 2.1  			// Last Modified: 2026/11/08 by Jamie Boyd.
 #pragma IgorVersion = 7
 
 #include "GUIPControls"
@@ -143,9 +143,15 @@ Function twoP_PrefsSetBoardName (pa) : PopupMenuControl
 				WAVE chanSelList = root:packages:twoP:Acquire:ePhysChanSelList
 			endif
 			boardNameG = stringfromlist (0, pa.popStr, ":")
-			variable numChans = fdaqmx_NumAnalogInputs(boardNameG)
-			boardClassG = trimString (stringfromlist (2, pa.popStr, ":"))
-			if (cmpStr (boardNameG, "None") != 0)
+			variable numChans
+			if (cmpStr (boardNameG, "None") ==0)
+				numChans=0
+				boardClassG = ""
+				gainsG = ""
+				redimension/n=(0, -1) chanList, chanSelList
+			else
+				numChans = fdaqmx_NumAnalogInputs(boardNameG)
+				boardClassG = trimString (stringfromlist (2, pa.popStr, ":"))
 				strswitch (boardClassG)
 					case "E Series DAQ":
 						gainsG = "0.05;0.5;5;10"
@@ -161,17 +167,17 @@ Function twoP_PrefsSetBoardName (pa) : PopupMenuControl
 						gainsG = "10"
 						break
 				endswitch
+				// readjust channel list for number of channels on the board
+				redimension/n=(numChans, -1) chanList, chanSelList
+				chanSelList [*] [0] = 32 // check box for channel number is active
+				chanSelList [*] [1] = 2	 // channel name, editable
+				chanSelList [*] [2] = 0 // not editable -have to use popMenu for PDIFF,RSE, etc.
+				chanSelList [*] [3] = 0 // not editable -have to use popMenu for gains
+				chanSelList [*] [4,5] =6 // scaling and offset 
+				chanList [*] [0] = num2str(p) // ai channel numbers
+				chanList [*] [4] = num2str (1) // scaling = 1
+				chanList [*] [5] = num2str (0) // offset = 0
 			endif
-			// readjust channel list for number of channels on the board
-			redimension/n=(numChans, -1) chanList, chanSelList
-			chanSelList [*] [0] = 32 // check box for channel number is active
-			chanSelList [*] [1] = 2	 // channel name, editable
-			chanSelList [*] [2] = 0 // not editable -have to use popMenu for PDIFF,RSE, etc.
-			chanSelList [*] [3] = 0 // not editable -have to use popMenu for gains
-			chanSelList [*] [4,5] =6 // scaling and offset 
-			chanList [*] [0] = num2str(p) // ai channel numbers
-			chanList [*] [4] = num2str (1) // scaling = 1
-			chanList [*] [5] = num2str (0) // offset = 0
 			break
 		case -1: // control being killed
 			break
@@ -550,7 +556,7 @@ End
 
 // **************************************************************************************************************
 // loads a preferences file and sets global variables for stage procedure
-// Last modified 2026/10/24 by Jamie Boyd 
+// Last modified 2026/11/05 by Jamie Boyd 
 Function twoP_PrefsLoad (prefsFileName)
 	string prefsFileName
 	// make sure path exists
@@ -692,7 +698,7 @@ Function twoP_PrefsLoad (prefsFileName)
 	endif
 	// set prefs name to loaded prefs so it will bethere if we want to save it
 	SVAR newPrefsName = root:packages:twoP:acquire:newPrefsName
-	newPrefsName = prefsFileName
+	newPrefsName = prefsFileName[10, strlen(prefsFileName)-1]
 	return 0
 end
 
@@ -723,30 +729,32 @@ Function twoP_PrefsTest(makePanel)
 	for (tempStr = fDAQmx_ErrorString (); CmpStr (tempStr, "") != 0;tempStr = fDAQmx_ErrorString ())  // clearNIDAQ error messgs
 	endfor
 	SVAR imBoard = root:packages:twoP:acquire:ImageBoard
-	if (WhichListItem(imBoard, fdaQmx_DeviceNames(), ";") < 0)
-		sprintf tempStr, "The specified imaging board, \"%s\", is not present in the system.\r", imBoard
-		Doalert 0, tempStr
-	else
-		fDAQmx_ResetDevice(imBoard)
-		DAQmx_DeviceInfo /DEV=imBoard
-		string/G root:packages:twoP:acquire:imageBoardClass = S_NIDeviceCategory
-		SVAR boardClass = root:packages:twoP:acquire:imageBoardClass
-		String/G root:packages:twoP:acquire:imageGains = ""
-		SVAR boardGains = root:packages:twoP:acquire:imageGains
-		strswitch (boardClass)
-			case "E Series DAQ":
-				boardGains = "0.05;0.5;5;10"
-				break
-			case "S Series DAQ":
-				boardGains = "0.2;0.5;1;2;5;10"
-				break
-			case "X Series DAQ":
-				boardGains = "1;2;5;10"
-				break
-			default:
-				boardGains = "10"
-				break
-		endswitch
+	if (cmpStr (imBoard, "None") != 0)
+		if (WhichListItem(imBoard, fdaQmx_DeviceNames(), ";") < 0)
+			sprintf tempStr, "The specified imaging board, \"%s\", is not present in the system.\r", imBoard
+			Doalert 0, tempStr
+		else
+			fDAQmx_ResetDevice(imBoard)
+			DAQmx_DeviceInfo /DEV=imBoard
+			string/G root:packages:twoP:acquire:imageBoardClass = S_NIDeviceCategory
+			SVAR boardClass = root:packages:twoP:acquire:imageBoardClass
+			String/G root:packages:twoP:acquire:imageGains = ""
+			SVAR boardGains = root:packages:twoP:acquire:imageGains
+			strswitch (boardClass)
+				case "E Series DAQ":
+					boardGains = "0.05;0.5;5;10"
+					break
+				case "S Series DAQ":
+					boardGains = "0.2;0.5;1;2;5;10"
+					break
+				case "X Series DAQ":
+					boardGains = "1;2;5;10"
+					break
+				default:
+					boardGains = "10"
+					break
+			endswitch
+		endif
 	endif
 	// load stage procedure and start Stage
 	SVAR stageProc = root:packages:twoP:acquire:StageProc
@@ -780,45 +788,55 @@ Function twoP_PrefsTest(makePanel)
 	endif
 	// ephys board
 	SVAR ePhysBoard = root:packages:twoP:acquire:ePhysBoard
-	if ((cmpStr (ePhysBoard, "None") != 0) && (WhichListItem(ePhysBoard, fdaQmx_DeviceNames(), ";") == -1))
-		sprintf tempStr, "The specified ePhys board, \"%s\", is not present in the system.\r", ePhysBoard
-		Doalert 0,tempStr
-	else
-		fDAQmx_ResetDevice(ePhysBoard)
-		DAQmx_DeviceInfo /DEV=ePhysBoard
-		SVAR BoardClass = root:packages:twoP:acquire:ePhysBoardClass
-		BoardClass = S_NIDeviceCategory
-		SVAR boardGains = root:packages:twoP:acquire:ePhysGains
-		strswitch (boardClass)
-			case "E Series DAQ":
-				boardGains = "0.05;0.5;5;10"
-				break
-			case "S Series DAQ":
-				boardGains = "0.2;0.5;1;2;5;10"
-				break
-			case "X Series DAQ":
-				boardGains = "1;2;5;10"
-				break
-			default:
-				boardGains = "10"
-				break
-		endswitch
-	endif
-	NVAR polarity =  root:packages:twoP:acquire:Trig1Polarity
-	NVAR duration = root:packages:twoP:acquire:Trig1Duration
-	DAQmx_CTR_OutputPulse /DEV=ePhysBoard /SEC={duration, duration} /IDLE =(!polarity) /NPLS=1 /KEEP=1 /STRT=1/TRIG="/" + imBoard + "/ao/StartTrigger" 0
-	tempStr = fDAQmx_ErrorString ()
-	if (cmpStr (tempStr, "") != 0)
-		DoAlert 0, "Configuration for trigger 1 pulse failed"
-		print tempStr
-	endif
-	NVAR polarity =  root:packages:twoP:acquire:Trig2Polarity
-	NVAR duration = root:packages:twoP:acquire:Trig2Duration
-	DAQmx_CTR_OutputPulse /DEV=ePhysBoard /SEC={duration, duration} /IDLE =(!polarity) /NPLS=1 /KEEP=1 /STRT=1/TRIG="/" + imBoard + "/ao/StartTrigger" 1
-	tempStr = fDAQmx_ErrorString ()
-	if (cmpStr (tempStr, "") != 0)
-		DoAlert 0, "Configuration for trigger 2 pulse failed"
-		print tempStr
+	if (cmpStr (ePhysBoard, "None") != 0)
+		if (WhichListItem(ePhysBoard, fdaQmx_DeviceNames(), ";") == -1))
+			sprintf tempStr, "The specified ePhys board, \"%s\", is not present in the system.\r", ePhysBoard
+			Doalert 0,tempStr
+		else
+			fDAQmx_ResetDevice(ePhysBoard)
+			DAQmx_DeviceInfo /DEV=ePhysBoard
+			SVAR BoardClass = root:packages:twoP:acquire:ePhysBoardClass
+			BoardClass = S_NIDeviceCategory
+			SVAR boardGains = root:packages:twoP:acquire:ePhysGains
+			strswitch (boardClass)
+				case "E Series DAQ":
+					boardGains = "0.05;0.5;5;10"
+					break
+				case "S Series DAQ":
+					boardGains = "0.2;0.5;1;2;5;10"
+					break
+				case "X Series DAQ":
+					boardGains = "1;2;5;10"
+					break
+				default:
+					boardGains = "10"
+					break
+			endswitch
+		endif
+		NVAR polarity =  root:packages:twoP:acquire:Trig1Polarity
+		NVAR duration = root:packages:twoP:acquire:Trig1Duration
+		if (duration == 0)
+			DoAlert 0, "Skipping test for trigger 1 pulse because duration is 0."
+		else
+			DAQmx_CTR_OutputPulse /DEV=ePhysBoard /SEC={duration, duration} /IDLE =(!polarity) /NPLS=1 /KEEP=1 /STRT=1/TRIG="/" + imBoard + "/ao/StartTrigger" 0
+			tempStr = fDAQmx_ErrorString ()
+			if (cmpStr (tempStr, "") != 0)
+				DoAlert 0, "Configuration for trigger 1 pulse failed."
+				print tempStr
+			endif
+		endif
+		NVAR polarity =  root:packages:twoP:acquire:Trig2Polarity
+		NVAR duration = root:packages:twoP:acquire:Trig2Duration
+		if (duration == 0)
+			DoAlert 0, "Skipping test for trigger 2 pulse because duration is 0."
+		else
+			DAQmx_CTR_OutputPulse /DEV=ePhysBoard /SEC={duration, duration} /IDLE =(!polarity) /NPLS=1 /KEEP=1 /STRT=1/TRIG="/" + imBoard + "/ao/StartTrigger" 1
+			tempStr = fDAQmx_ErrorString ()
+			if (cmpStr (tempStr, "") != 0)
+				DoAlert 0, "Configuration for trigger 2 pulse failed."
+				print tempStr
+			endif
+		endif
 	endif
 end
 
@@ -1124,7 +1142,7 @@ Function twoP_PrefsMakePanel()
 	// ephys device
 	PopupMenu ePhysBoardPopMenu win=Scan_Settings_Prefs,pos={12.00,187.00},size={91.00,19.00},proc=twoP_PrefsSetBoardName
 	PopupMenu ePhysBoardPopMenu win=Scan_Settings_Prefs,title="ePhys Device"
-	PopupMenu ePhysBoardPopMenu win=Scan_Settings_Prefs,mode=0,value=#"twoP_PrefsListBoards()", disable =1
+	PopupMenu ePhysBoardPopMenu win=Scan_Settings_Prefs,mode=0,value=#"twoP_PrefsListBoards() + \"None\"", disable =1
 	GUIPTabAddCtrls ("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "PopupMenu ePhysBoardPopMenu 0;")
 	TitleBox ePhysBoardTitle win=Scan_Settings_Prefs,pos={109.00,189.00},size={42.00,15.00},frame=0
 	TitleBox ePhysBoardTitle win=Scan_Settings_Prefs,variable=root:Packages:twoP:Acquire:ePhysBoard, disable=1
