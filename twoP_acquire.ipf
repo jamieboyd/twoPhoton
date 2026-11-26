@@ -76,7 +76,7 @@ end
 
 //******************************** twoP_AcquireMakeFolder **********************************************************************
 // Makes globals for acquire tab functions of the twoPhoton Control panel. 
-// Last Modified 2025/08/11 by Jamie Boyd - Preferences loading will make some of the variables
+// Last Modified 2026/11/08 by Jamie Boyd
 Function twoP_AcquireMakeFolder()
 	
 	if(!(DataFolderExists("root:packages:twoP:acquire")))
@@ -149,7 +149,7 @@ Function twoP_AcquireMakeFolder()
 	variable/G root:Packages:twoP:Acquire:xPixSize
 	variable/G root:Packages:twoP:Acquire:yPixSize
 	// set dependency formulas for the global variables for image and pixel size based on chosen objective's scaling
-	NVAR xImSize=root:Packages:twoP:Acquire:xImSize
+	NVAR xImSize = root:Packages:twoP:Acquire:xImSize
 	NVAR yImSize = root:Packages:twoP:Acquire:yImSize
 	NVAR xPixSize = root:Packages:twoP:Acquire:xPixSize
 	NVAR yPixSize = root:Packages:twoP:Acquire:yPixSize
@@ -165,8 +165,6 @@ Function twoP_AcquireMakeFolder()
 	NVAR LSPixSize = root:Packages:twoP:Acquire:LSPixSize
 	setformula LSImSize "abs(root:Packages:twoP:Acquire:LSEndVolts - root:Packages:twoP:Acquire:LSStartVolts) * str2num(root:packages:twoP:Acquire:ObjWave [root:packages:twoP:Acquire:curObjNum] [1])"
 	setformula LSPixSize "root:packages:twoP:Acquire:LSImSize/root:Packages:twoP:Acquire:LSWidth"
-	// Aspect ratio of image(horizontal pixel size/vertical pixel size) backwards to most definitions, I now realize. Also, doesn't take into account possibility of different votage scaling for X and Y
-	variable/G root:Packages:twoP:Acquire:AspectRatio = 1
 	// globals for frame/line numbers for acquisition/averaging
 	variable/G root:Packages:twoP:Acquire:ScanStopOrAbort = 0	// set by STOP button to stop or abort a scan
 	variable/G root:packages:twoP:Acquire:iFrame = 0
@@ -314,40 +312,44 @@ Function twoP_AcquireAddControls()
 	NVAR yEndVoltsFS = root:Packages:twoP:Acquire:yEndVoltsFS
 	// x stat
 	SetVariable XStartSetVar,pos={118.00,57.00},size={105.00,18.00},title="X Start",fSize=12
-	SetVariable XStartSetVar,value=root:Packages:twoP:Acquire:xStartVolts
+	//SetVariable XStartSetVar,value=root:Packages:twoP:Acquire:xStartVolts
 	SetVariable XStartSetVar, help={"Minimum value of X galvo voltage during image acquisition, defines position of left edge of image"}
-	GUIPSIsetVarEnable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	//GUIPSIsetVarEnable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarExtraProc", xStartVoltsFS, xEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xStartVolts", -1) 
 	// xend
 	SetVariable XEndSetVar,pos={234.00,57.00},size={99.00,18.00},title="X End",fSize=12
-	SetVariable XEndSetVar,value=root:Packages:twoP:Acquire:xEndVolts
+	//SetVariable XEndSetVar,value=root:Packages:twoP:Acquire:xEndVolts
 	SetVariable XEndSetVar, help={"Maximum value of X galvo voltage during image acquisition, defines position of right edge of image"}
-	GUIPSIsetVarEnable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	//GUIPSIsetVarEnable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarExtraProc", xStartVoltsFS, xEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xEndVolts", -1) 
 	// y start
 	SetVariable YStartSetVar,pos={118.00,76.00},size={105.00,18.00},title="Y Start",fSize=12
-	SetVariable YStartSetVar,value=root:Packages:twoP:Acquire:yStartVolts
+	//SetVariable YStartSetVar,value=root:Packages:twoP:Acquire:yStartVolts
 	SetVariable YStartSetVar, help={"Minimum value of Y galvo voltage during image acquisition, defines position of bottom edge of image"}
-	GUIPSIsetVarEnable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	//GUIPSIsetVarEnable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarExtraProc", yStartVoltsFS, yEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yStartVolts", -1) 
 	// y end
 	SetVariable YEndSetVar,pos={235.00,76.00},size={98.00,18.00},title="Y End",fSize=12, disable=2
-	SetVariable YEndSetVar,value=root:Packages:twoP:Acquire:yEndVolts
+	//SetVariable YEndSetVar,value=root:Packages:twoP:Acquire:yEndVolts
 	SetVariable YEndSetVar,help={"Maximum value of Y galvo voltage during image acquisition, defines position of top edge of image"}
-	GUIPSIsetVarEnable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	//GUIPSIsetVarEnable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarExtraProc", yStartVoltsFS, yEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yEndVolts", -1) 
 	GUIPTabAddCtrls("twoP_Controls", "AcquireExamineTab", "Acquire", "SetVariable XStartSetVar 0;SetVariable XEndSetVar 0;SetVariable YStartSetVar 0;SetVariable YEndSetVar 2;")
 	// Image sizing controls
-	Button FullScaleButton,pos={8.00,98.00},size={31.00,16.00},proc=twoP_ImScaleSetFullProc
+	Button FullScaleButton,pos={7.00,99.00},size={31.00,19.00},proc=twoP_ImScaleSetFullProc
 	Button FullScaleButton,title="Full", help= {"Sets image pixel sizes and galvo scan voltage endpoints to full scale values defined in setings/preferences."}
-	Button RevertScaleButton,pos={41.00,98.00},size={50.00,16.00},proc=twoP_ImScaleRevertProc
+	Button RevertScaleButton,pos={40.00,99.00},size={50.00,19.00},proc=twoP_ImScaleRevertProc
 	Button RevertScaleButton,title="Revert", help={"Sets image pixel sizes and galvo scan voltage endpoints to last used values"}
-	PopupMenu RevertScalePopMenu,pos={93.00,96.00},size={64.00,19.00},proc=twoP_ImScaleRevertToScanProc
+	PopupMenu RevertScalePopMenu,pos={92.00,97.00},size={64.00,19.00},proc=twoP_ImScaleRevertToScanProc
 	PopupMenu RevertScalePopMenu,title="to Scan:"
 	PopupMenu RevertScalePopMenu,mode=0,value=#"twoP_ScanListScans(\"0,1,2,3,4,5,\")"
-	SetVariable AspRatSetVar,pos={163.00,97.00},size={90.00,18.00},proc=twoP_AspectRatioSetvarProc
-	SetVariable AspRatSetVar,title="Aspect",fSize=12,format="%#.3G"
-	SetVariable AspRatSetVar,limits={0,inf,0.1},value=root:Packages:twoP:Acquire:AspectRatio
-	PopupMenu AspRatPopUp,pos={258.00,96.00},size={77.00,19.00},proc=twoP_AspectRatioPopProc
-	PopupMenu AspRatPopUp,fSize=12
-	PopupMenu AspRatPopUp,mode=6,popvalue="Vary Y End",value=#"\"Vary X Start;Vary X  End;Vary X Pix;Vary Y Start;Vary Y End;Vary Y Pix;Free\""
-	GUIPTabAddCtrls("twoP_Controls", "AcquireExamineTab", "Acquire", "Button FullScaleButton;Button RevertScaleButton;PopupMenu RevertScalePopMenu;SetVariable AspRatSetVar;PopupMenu AspRatPopUp;")
+	PopupMenu RevertScalePopMenu, help = {"Reverts image size and scaling to that of selected previous scan."}
+	Button NudgeButton,pos={158.00,99.00},size={46.00,19.00},title="Nudge", fSize=12, proc=twoP_ImScale_NudgeProc
+	Button NudgeButton,help={"Applies a graph marquee for the current image size and allows you to drag it around the graph to adjust position."}
+	PopupMenu AspRatPopUp,pos={211.00,99.00},size={120.00,19.00},fSize=12, proc=twoP_ImScale_AspectPopProc,title="Square Pixels"
+	PopupMenu AspRatPopUp,mode=6,popvalue="Vary Y Pix", value=#"\"X Start;X  End;X Pix;Y Start;Y End;Y Pix;Free\""
+	PopupMenu AspRatPopUp,help={"Selects a paramater to vary to ensure square pixels (aspect ratio = 1) when changing image size. Select \"Free\" to allow un-square pixels."}
+	GUIPTabAddCtrls("twoP_Controls", "AcquireExamineTab", "Acquire", "Button FullScaleButton;Button RevertScaleButton;PopupMenu RevertScalePopMenu;Button NudgeButton;PopupMenu AspRatPopUp;")
 	// Objective Selection
 	PopupMenu ObjPopUp,pos={8.00,121.00},size={44.00,19.00},proc=twoP_ObjPopProc
 	PopupMenu ObjPopUp,title="Obj:",mode=0,value=#"twoP_ObjList()"
@@ -469,8 +471,9 @@ Function twoP_AcquireAddControls()
 	CheckBox Trig1Check,fSize=12,variable=root:Packages:twoP:acquire:trig1Check
 	CheckBox Trig1Check,disable=1
 	SetVariable Trig1SecsSetvar,pos={194.00,333.00},size={82.00,18.00},title=" "
-	SetVariable Trig1SecsSetvar,value=root:Packages:twoP:Acquire:DelaySecs1
-	GUIPSIsetVarEnable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
+	//SetVariable Trig1SecsSetvar,value=root:Packages:twoP:Acquire:DelaySecs1
+	//GUIPSIsetVarEnable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
+	GUIPSIsetVar2Enable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs1", -1) 
 	SetVariable Trig1SecsSetvar disable=1
 	// trigger 2
 	CheckBox Trig2Check,pos={9.00,355.00},size={44.00,15.00},title="Trig 2"
@@ -478,7 +481,8 @@ Function twoP_AcquireAddControls()
 	CheckBox Trig2Check, disable=1
 	SetVariable Trig2SecsSetvar,pos={194.00,353.00},size={82.00,18.00},title=" ",fSize=12
 	SetVariable Trig2SecsSetvar,value=root:Packages:twoP:Acquire:DelaySecs2
-	GUIPSIsetVarEnable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
+	//GUIPSIsetVarEnable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
+	GUIPSIsetVar2Enable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs2", -1) 
 	SetVariable Trig2SecsSetvar, disable=1
 	GUIPTabAddCtrlToTabs("twoP_Controls", "SmodeTabControl", "CheckBox Trig1Check", "TSer;Lines;ePhys")
 	GUIPTabAddCtrlToTabs("twoP_Controls", "SmodeTabControl", "CheckBox Trig2Check", "TSer;Lines;ePhys")
@@ -522,8 +526,9 @@ Function twoP_AcquireAddControls()
 	CheckBox LiveROICheck, help = {"If you have set a live ROI from graph marquee menu, the results of the ROI will be shown in a graph suring Live scanning"}
 	SetVariable LiveRoiTimeSetVar,pos={74.00,234.00},size={64.00,18.00},title=" ", fSize=12
 	SetVariable LiveRoiTimeSetVar,help={"If doing Live ROIs, this many seconds will be shown in a scrolling graph."}
-	SetVariable LiveRoiTimeSetVar,value=root:Packages:twoP:Acquire:liveROISecs
-	GUIPSIsetVarEnable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 1, 0.1e-3, 1, "s")
+	//SetVariable LiveRoiTimeSetVar,value=root:Packages:twoP:Acquire:liveROISecs
+	//GUIPSIsetVarEnable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 1, 0.1e-3, 1, "s")
+	GUIPSIsetVar2Enable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 0, 5, "s", "root:Packages:twoP:Acquire:liveROISecs", -1) 
 	CheckBox LroiRatioCheck,pos={33.00,258.00},size={43.00,15.00},title="Ratio"
 	CheckBox LroiRatioCheck,fSize=12
 	CheckBox LroiRatioCheck,variable=root:Packages:twoP:Acquire:liveROIRatioCheck
@@ -592,25 +597,31 @@ Function twoP_AcquireAddControls()
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Avg", "SetVariable AvgNumFramesSetVar;CheckBox AvgLiveUpdateCheck;")
 	// lines specific
 	SetVariable LineScanXStartSetVar,pos={216.00,175.00},size={117.00,18.00},title="X Start",fSize=12
-	SetVariable LineScanXStartSetVar,value=root:Packages:twoP:Acquire:LSStartVolts, disable =1
-	GUIPSIsetVarEnable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	SetVariable LineScanXStartSetVar disable =1
+	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSStartVolts", -1) 
 	SetVariable LineScanXEndSetVar,pos={217.00,198.00},size={117.00,18.00},title="X End",fSize=12
-	SetVariable LineScanXEndSetVar,value=root:Packages:twoP:Acquire:LSEndVolts, disable=1
-	GUIPSIsetVarEnable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	SetVariable LineScanXEndSetVar disable=1
+	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSEndVolts", -1) 
 	SetVariable LineScanYSetVar,pos={217.00,219.00},size={117.00,18.00},title="Y",fSize=12
-	SetVariable LineScanYSetVar,value=root:Packages:twoP:Acquire:LSYVolts, disable=1
-	GUIPSIsetVarEnable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	SetVariable LineScanYSetVar disable=1
+	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetTimes", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSYVolts", -1) 
 	SetVariable LineScanWidthSetVar,title="X Pix",fSize=12,pos={217.00,241.00},size={118.00,18.00},proc=twoP_TimesSetVarProc
 	SetVariable LineScanWidthSetVar,limits={2,inf,2},value=root:Packages:twoP:Acquire:LSWidth, disable=1
 	SetVariable LineScanPixSizeSetVar,pos={246.00,261.00},size={89.00,18.00}
 	SetVariable LineScanPixSizeSetVar,title=" ",fSize=12,format="Size %.1W1Pm/pix"
 	SetVariable LineScanPixSizeSetVar,frame=0, disable=1
 	SetVariable LineScanPixSizeSetVar,limits={0,inf,0},value=root:Packages:twoP:Acquire:LSPixSize,noedit=1,live=1
-	Button LineScanRevertScaleButton,pos={203.00,281.00},size={50.00,20.00},proc=twoP_ImScaleLSRevertProc
+	Button LineScanRevertScaleButton,pos={169.00,281.00},proc=twoP_ImScaleLSRevertProc
 	Button LineScanRevertScaleButton,title="Revert", disable=1
-	PopupMenu LineScanRevertScalePopMenu, pos={259.00,281.00},size={64.00,19.00},proc=twoP_ImScaleLSrevertToScanProc
+	PopupMenu LineScanRevertScalePopMenu, pos={223.00,281.00},size={64.00,19.00},proc=twoP_ImScaleLSrevertToScanProc
 	PopupMenu LineScanRevertScalePopMenu,title="to Scan:",fSize=10, disable=1
 	PopupMenu LineScanRevertScalePopMenu,mode=0,value=#"twoP_ScanListScans(\"3\")"
+	Button LSNudgeButton,pos={290.00,282.00},size={46.00,19.00},proc=twoP_ImScale_NudgeProc ,title="Nudge",fSize=12
+	Button LSNudgeButton,help={"Applies a graph marquee for the current image size and allows you to drag it around the graph to adjust position."}
+	Button LSNudgeButton,disable = 1
 	PopupMenu LineScanLinktoPopMenu,pos={201.00,305.00},size={44.00,19.00},proc=twoP_LineScanLinkToProc
 	PopupMenu LineScanLinktoPopMenu,title="Link", disable=1
 	PopupMenu LineScanLinktoPopMenu,mode=0,value=#"root:packages:twoP:examine:curScan+\";\"+RemoveFromList(root:packages:twoP:examine:curScan,twoP_ScanListScans(\"1,2,4,\"),\";\")+\";Don't Link\""
@@ -627,15 +638,16 @@ Function twoP_AcquireAddControls()
 	SetVariable LineScanTrig2SetVar,title="on Line"
 	SetVariable LineScanTrig2SetVar,limits={0,inf,1},value=root:Packages:twoP:Acquire:DelayLines2
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Lines", "SetVariable LineScanWidthSetVar;SetVariable LineScanXStartSetVar;SetVariable LineScanXStartSetVar;setvariable LineScanXEndSetVar")
-	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Lines", "SetVariable LineScanYSetVar;PopupMenu LineScanLinktoPopMenu;TitleBox LineScanLinktoTitleBox;")
+	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Lines", "Button LSNudgeButton;SetVariable LineScanYSetVar;PopupMenu LineScanLinktoPopMenu;TitleBox LineScanLinktoTitleBox;")
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Lines", "Button LineScanRevertScaleButton;PopupMenu LineScanRevertScalePopMenu;SetVariable LineScanHeightSetVar")
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Lines", "SetVariable LineScanTrig1SetVar;SetVariable LineScanTrig2SetVar;SetVariable LineScanPixSizeSetVar")
 	// ePhys specific
 	NVAR ePhysSampFreq= root:packages:twoP:acquire:ePhysSampFreq
 	SetVariable ePhysOnlyTimeSetVar,pos={9.00,304.00},size={137.00,22.00}
-	SetVariable ePhysOnlyTimeSetVar,title="Duration",fSize=14,value=root:Packages:twoP:acquire:ePhysOnlyTime
-	GUIPSIsetVarEnable ("twoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 0.1, 1, "s")
+	SetVariable ePhysOnlyTimeSetVar,title="Duration",fSize=14
 	SetVariable ePhysOnlyTimeSetVar, disable=1
+	//GUIPSIsetVarEnable ("twoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 0.1, 1, "s")
+	GUIPSIsetVar2Enable("TwoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 5, "s", "root:Packages:twoP:acquire:ePhysOnlyTime", -1) 
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "ePhys", "SetVariable ePhysOnlyTimeSetVar;")
 	// Z ser specific
 	variable minZStepSize, minZ, maxZ
@@ -655,21 +667,21 @@ Function twoP_AcquireAddControls()
 	Button FirstZButton,pos={13.00,221.00},size={29.00,18.00}, title="Get", proc=twoP_ZStackfirstLastButtonProc
 	Button FirstZButton disable =1
 	SetVariable zFirstZSetVar,pos={56.00,222.00},size={115.00,18.00},title="First Z",fSize=12
-	SetVariable zFirstZSetVar,value=root:Packages:twoP:Acquire:ZFirstZ
-	GUIPSIsetVarEnable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackSetVarProc", minZ, maxZ, minZStepSize, 0, minZStepSize, 2, "m")
 	SetVariable zFirstZSetVar,disable =1
+	//GUIPSIsetVarEnable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackSetVarProc", minZ, maxZ, minZStepSize, 0, minZStepSize, 2, "m")
+	GUIPSIsetVar2Enable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZFirstZ", -1) 
 	// last Z
 	Button LastZButton,pos={11.00,254.00},size={30.00,17.00},proc=twoP_ZStackfirstLastButtonProc, title="Get"
 	Button LastZButton,disable =1
 	SetVariable ZLastZSetVar,pos={58.00,253.00},size={116.00,18.00},title="Last Z", fSize=12
-	SetVariable ZLastZSetVar,value=root:Packages:twoP:Acquire:ZLastZ
-	GUIPSIsetVarEnable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackSetVarProc", minZ, maxZ,  minZStepSize, 0, minZStepSize, 2, "m")
 	SetVariable ZLastZSetVar, disable =1
+	//GUIPSIsetVarEnable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackSetVarProc", minZ, maxZ,  minZStepSize, 0, minZStepSize, 2, "m")
+	GUIPSIsetVar2Enable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZLastZ", -1) 
 	// Z step SIze
 	SetVariable zStepSizeSetvar,pos={38.00,280.00},size={132.00,18.00},title="Step Size ",fSize=12
-	SetVariable zStepSizeSetvar value=root:Packages:twoP:Acquire:zStepSize
-	GUIPSIsetVarEnable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackSetVarProc", -INF, INF, minZStepSize, 0, minZStepSize, 2, "m")
 	SetVariable zStepSizeSetvar, disable =1
+	//GUIPSIsetVarEnable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackSetVarProc", -INF, INF, minZStepSize, 0, minZStepSize, 2, "m")
+	GUIPSIsetVar2Enable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackProc", -INF, INF, minZStepSize, 1, 5, "m", "root:Packages:twoP:Acquire:zStepSize", -1) 
 	// number of frames 
 	SetVariable NumZframesSetvar,pos={9.00,304.00},size={148.00,22.00},proc=twoP_zStackSetVarProc
 	SetVariable NumZframesSetvar,title="Z Slices   ",fSize=14
@@ -754,7 +766,7 @@ Function twoP_AcquireAddControls()
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Multi", "CheckBox MultiTriggerCheck;SetVariable MultiAqTriggerNumSetVar;TitleBox MultiAqTimeToNextTitle;ValDisplay multiAqProgressDisplay;")
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "Multi", "Button MultiAqWaveDeleteButton;CheckBox MultiPreMakeCheck;Button MultiPrepButton;")
 	// set times
-	twoP_TimesSetTimes()
+	twoP_TimesSetTimes(0, "", "")
 end
 
  
@@ -801,7 +813,7 @@ Function twoP_AcquireSModeTabProc(tca) : TabControl
 		isMulti  = 0
 	endif
 	//Set Times
-	twoP_TimesSetTimes()
+	twoP_TimesSetTimes(0, "", "")
 	return 0
 end
 
@@ -1128,7 +1140,6 @@ Function twoP_ImScaleSetFullProc(ba) : ButtonControl
 			NVAR YEndVoltage =root:Packages:twoP:acquire:YEndVolts
 			NVAR PixWidth = root:Packages:twoP:acquire:PixWidth
 			NVAR PixHeight = root:Packages:twoP:acquire:PixHeight
-			NVAR AspectRatio = root:Packages:twoP:acquire:AspectRatio
 			// Global variables for backup copies for reverting
 			NVAR XStartVoltageBU = root:Packages:twoP:acquire:XStartVoltsBU
 			NVAR XEndVoltageBU = root:Packages:twoP:acquire:XEndVoltsBU
@@ -1156,9 +1167,8 @@ Function twoP_ImScaleSetFullProc(ba) : ButtonControl
 			yEndVoltage = yEndVoltsFS
 			PixWidth = pixWidthFS
 			PixHeight = pixHeightFS
-			// Set Aspect Ratio to 1 and run Set Times
-			AspectRatio = 1
-			twoP_TimesSetTimes()
+			// run Set Times
+			twoP_TimesSetTimes(0, "", "")
 	endswitch
 	return 0
 End
@@ -1178,7 +1188,6 @@ Function twoP_ImScaleRevertProc(ba) : ButtonControl
 			NVAR YEndVoltage =root:Packages:twoP:acquire:YEndVolts
 			NVAR PixWidth = root:Packages:twoP:acquire:PixWidth
 			NVAR PixHeight = root:Packages:twoP:acquire:PixHeight
-			NVAR AspectRatio = root:Packages:twoP:acquire:AspectRatio
 			// Backup copies
 			NVAR XStartVoltageBU = root:Packages:twoP:acquire:XStartVoltsBU
 			NVAR XEndVoltageBU = root:Packages:twoP:acquire:XEndVoltsBU
@@ -1209,9 +1218,8 @@ Function twoP_ImScaleRevertProc(ba) : ButtonControl
 			YEndVoltageBU = YEndVoltageTemp
 			PixWidthBU = PixWidthTemp
 			PixHeightBU = PixHeightTemp
-			// Set Aspect ratio to width/height and Run Set Times Proc
-			AspectRatio = PixWidth/PixHeight
-			twoP_TimesSetTimes()
+			//Run Set Times Proc
+			twoP_TimesSetTimes(0, "", "")
 			break
 	endswitch
 	return 0
@@ -1235,7 +1243,6 @@ Function twoP_ImScaleRevertToScanProc(pa) : PopupMenuControl
 			NVAR YSV = root:Packages:twoP:acquire:YStartVolts
 			NVAR XEV = root:Packages:twoP:acquire:XEndVolts
 			NVAR YEV =root:Packages:twoP:acquire:YEndVolts
-			NVAR AspectRatio = root:Packages:twoP:acquire:AspectRatio
 			// BAckup copies to allow user to revert
 			NVAR PixWidthBU = root:Packages:twoP:acquire:PixWidthBU
 			NVAR PixHeightBU = root:Packages:twoP:acquire:PixHeightBU
@@ -1257,9 +1264,63 @@ Function twoP_ImScaleRevertToScanProc(pa) : PopupMenuControl
 			YEV = NumberByKey("YEV", scanStr, "=", "\r")
 			pixHeight =  NumberByKey("pixHeight", scanStr, "=", "\r")
 			pixWidth = NumberByKey("pixWidth", scanStr, "=", "\r")
-			// Set Aspect ratio to width/height and Run Set Times Proc
-			AspectRatio =  NumberByKey("xPixSize", scanStr, "=", "\r")/ NumberByKey("yPixSize", scanStr, "=", "\r")
-			twoP_TimesSetTimes()
+			// Run Set Times Proc
+			twoP_TimesSetTimes(0, "", "")
+			break
+	endswitch
+	return 0
+End
+
+//************************************** twoP_ImScale_NudgeProc *******************************************************
+// After reverting scaling, the nudge button puts the corresponding marquee on the scan graph so user can adjust it
+// Last Modified 2026/11/26 by Jamie Boyd
+Function twoP_ImScale_NudgeProc(ba) : ButtonControl
+	STRUCT WMButtonAction &ba
+
+	switch( ba.eventCode )
+		case 2: // mouse up
+			variable isLineScan = (cmpStr (ba.ctrlname, "LSnudgeButton") ==0)
+			SVAR curScan = root:packages:twoP:examine:curScan
+			SVAR scanStr = $"root:twoP_Scans:" + curScan + ":" + curScan + "_info"
+			variable WaveXPixNum = NumberByKey("PixWidth", scanStr, "=", "\r")
+			variable WaveXPixSize = NumberByKey("xPixSize", scanStr, "=", "\r")
+			variable WaveYPixNum = NumberByKey("PixHeight", scanStr, "=", "\r")
+			variable WaveYPixSize = NumberByKey("yPixSize", scanStr, "=", "\r")
+			variable waveXoffset =  NumberByKey("Xoffset", scanStr, "=", "\r")
+			variable waveYoffset =  NumberByKey("Yoffset", scanStr, "=", "\r")
+			variable WaveXSV = NumberByKey("XSV", scanStr, "=", "\r")
+			variable WaveXEV = NumberByKey("XEV", scanStr, "=", "\r")
+			variable WaveYSV = NumberByKey("YSV", scanStr, "=", "\r")
+			variable WaveYEV = NumberByKey("YEV", scanStr, "=", "\r")
+			
+			variable WaveXVScal =(waveXPixNum * waveXPixSize )/(WaveXEV - WaveXSV)	// scaling in meters/Volt
+			variable WaveYVScal =(waveYPixNum * waveYPixSize)/(WaveYEV - WaveYSV)
+
+			
+			variable YstartVolts, YendVolts
+			if (isLineScan)
+				NVAR XstartVolts = root:Packages:twoP:acquire:LSStartVolts
+				NVAR XendVolts = root:Packages:twoP:acquire:LSEndVolts
+				NVAR YVolts = root:Packages:twoP:acquire:LSYVolts
+				variable WaveYwidth = (WaveYEV * WaveYSV)/50  // height of marquee will be 4% of total scan height
+				YstartVolts = YVolts - WaveYwidth
+				YendVolts = YVolts + WaveYwidth
+			else
+				NVAR XstartVolts = root:Packages:twoP:acquire:XStartVolts
+				NVAR XendVolts = root:Packages:twoP:acquire:XEndVolts
+				NVAR YstartVoltsN = root:Packages:twoP:acquire:YStartVolts
+				NVAR YendVoltsN =root:Packages:twoP:acquire:YEndVolts
+				YstartVolts = YstartVoltsN
+				YendVolts = YendVoltsN
+			endif
+			variable V_left = (XstartVolts - WaveXSV)*WaveXVScal + waveXoffset
+			variable V_right =  (XEndVolts - WaveXSV)*WaveXVScal + waveXoffset
+			variable V_bottom =  (yStartVolts - WaveYSV)*WaveYVScal + waveYoffset
+			variable V_top =  (YEndVolts - WaveYSV)*WaveYVScal + waveYoffset
+			
+			string graphName = "twoPscanGraph#" + stringfromlist (0, RemoveFromList("controlPanel;GRGB", childwindowList("twoPscanGraph"), ";", 0))
+			print graphName,  V_left,  V_right, V_bottom, V_top
+			SetMarquee /W=$graphName /HAX=bottom /VAX=left V_left, V_top, V_right, V_bottom
 			break
 	endswitch
 	return 0
@@ -1307,7 +1368,7 @@ Function twoP_ImScaleLSRevertProc(ba) : ButtonControl
 			LSWidthBU = LSWidthtemp
 			LSHEightBU = LSHeighttemp
 			// run set Times proc
-			twoP_TimesSetTimes()
+			twoP_TimesSetTimes(0, "", "")
 			break
 	endswitch
 	return 0
@@ -1348,7 +1409,7 @@ Function twoP_ImScaleLSrevertToScanProc(pa) : PopupMenuControl
 			LSHeight =  NumberByKey("pixHeight", scanStr, "=", "\r")
 			LSWidth = NumberByKey("pixWidth", scanStr, "=", "\r")
 			// Run Set Times Proc
-			twoP_TimesSetTimes()
+			twoP_TimesSetTimes(0, "", "")
 			break
 	endswitch
 	return 0
@@ -1358,7 +1419,7 @@ End
 
 //***************************************** twoP_ImScaleSetMarquee *************************************************************
 // Graph marquee procedure to define scan voltage and pixel settings based on a graph marquee selection from the image
-// type 0 =zoom scan,	keeps pixel number constant, adjusting pixel scaling
+// type 0 = zoom scan,	keeps pixel number constant, adjusting pixel scaling
 // type 1 = Crop scan, keeps pixel scaling constant, adjusting pixel number.
 // type 2 = line scan
 // Last Modified 2025/09/14 by Jamie Boyd
@@ -1433,7 +1494,6 @@ Function twoP_ImScaleSetMarquee(type)
 	XEV= min(xEndVoltsFS, WaveXSV +(V_right - waveXOffset)/ WaveXScal)
 	// For linescan, set Y to average of starting and ending voltage
 	if(type == 2)
-		//YSV =(YSV +  WaveYSV +(V_top - waveYOffset)/WaveYScal)/2
 		YSV = ((WaveYSV +(V_bottom - waveYOffset)/WaveYScal) + (WaveYSV +(V_top - waveYOffset)/WaveYScal))/2
 	else
 		YSV = max(yStartVoltsFS, WaveYSV +(V_bottom - waveYOffset)/WaveYScal)
@@ -1449,28 +1509,136 @@ Function twoP_ImScaleSetMarquee(type)
 		endif
 	endif
 	//run set times proc, which may adjust width/height of selected region for aspect ratio(and fix odd number of lines/pixels)
-	twoP_TimesSetTimes()
+	twoP_TimesSetTimes(0, "", "")
 	// draw a rectangle on graph in ADJUSTED location
 	V_left =(XSV-WaveXSV) * WaveXScal + waveXOffset
 	V_right =(XEV-WaveXSV) * WaveXScal + waveXOffset
 	V_bottom = (YSV-WaveYSV) * WaveYScal + waveYOffset
+	SetDrawLayer/K ProgFront
 	if(type == 2)
-		SetDrawLayer/K ProgFront
-		SetDrawEnv xcoord= bottom,ycoord= left,fillpat= 0,linefgc=(0,0,0),linethick= 3.00
+		SetDrawEnv xcoord= bottom, ycoord= left,fillpat= 0,linefgc=(0,0,0),linethick= 3.00
 		DrawLine V_Left,V_Bottom, V_Right, V_Bottom 
 		SetDrawEnv xcoord= bottom,ycoord= left,fillpat= 0,linefgc=(65280,65280,65280),linethick= 1, dash = 2
 		DrawLine V_Left,V_Bottom, V_Right, V_Bottom 
 	else
 		V_top = (YEV-WaveYSV) * WaveYScal + waveYOffset
-		SetDrawLayer/K ProgFront
 		SetDrawEnv xcoord= bottom,ycoord= left,fillpat= 0,linefgc=(0,0,0),linethick= 3.00
-		DrawRect V_Left,V_top,V_right, V_bottom
+		DrawRect V_Left,V_top, V_right, V_bottom
 		SetDrawEnv xcoord= bottom,ycoord= left,fillpat= 0,linefgc=(65280,65280,65280),linethick= 1, dash = 2
 		DrawRect V_Left,V_top,V_right, V_bottom
-		SetDrawLayer UserFront
 	endif
+	SetDrawLayer UserFront
 end
 
+
+//*************************************************************************************************************************************
+// disables the control linked to the variable that will be automatically adjusted to keep square aspect ratio
+// Last Modified 2026/11/08 by Jamie Boyd
+Function twoP_ImScale_AspectPopProc(pa) : PopupMenuControl
+	STRUCT WMPopupAction &pa
+
+	switch( pa.eventCode )
+		case 2: // mouse up
+			variable ableState
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Start") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XStartSetVar", ableState, 1)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X  End") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XEndSetVar", ableState, 1)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Pix") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixWidSetVar", ableState, 1)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Start") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YStartSetVar", ableState, 1)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y End") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YEndSetVar", ableState, 1)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Pix") == 0) , 0, 2)
+			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixHeightSetVar", ableState, 1)
+			break
+	endswitch
+	return 0
+End
+
+
+//*************************************************************************************************************************************
+// keeping the aspect ratio at unity (square pixels) involves manipulating either pixel width/height or image extent 
+// Last Modified 2026/11/09 by Jamie Boyd
+Function twoP_ImScale_SquareAspect()
+	// Dont mess around with kepeing unity aspect ratio if using Line Scan Mode, as it would be meaningless
+	NVAR ScanModeG = root:packages:twoP:acquire:scanMode
+	variable scanMode=abs(scanModeG)
+	if(scanMode == kLineScan)
+		return 0
+	endif
+	// Global variables
+	NVAR PixWidth = root:Packages:twoP:acquire:PixWidth
+	NVAR PixHeight = root:Packages:twoP:acquire:PixHeight
+	NVAR XSV = root:Packages:twoP:acquire:XStartVolts
+	NVAR XEV = root:Packages:twoP:acquire:XEndVolts
+	NVAR YSV = root:Packages:twoP:acquire:YStartVolts
+	NVAR YEV =root:Packages:twoP:acquire:YEndVolts
+	
+	NVAR xStartVoltsFS =root:packages:twoP:acquire:xStartVoltsFS
+	NVAR xEndVoltsFS =root:packages:twoP:acquire:xEndVoltsFS
+	NVAR yStartVoltsFS =root:packages:twoP:acquire:yStartVoltsFS
+	NVAR yEndVoltsFS =root:packages:twoP:acquire:yEndVoltsFS
+	
+	variable AspectRatio = 1
+	
+	// onjective scaling is in meters/volt and can be different for X and Y
+	WAVE/T objWave=root:packages:twoP:Acquire:ObjWave
+	NVAR curObjNUm=root:packages:twoP:Acquire:curObjNum
+	Variable xScal= str2num(objWave [curObjNum] [1])
+	Variable yScal= str2num(objWave [curObjNum] [2])
+	
+	//pixel size (in meters) = ((endV - startV) * meters/V)/number of pixels
+	variable yPixSize, xPixSize
+	// Adjust a value(as chosen in pomenu) to keep aspect ratio constant
+	ControlInfo/w = twoP_Controls AspRatPopUp
+	Switch(V_Value)
+		case 1:	//Changing X-volts start to make xPix size match set y Pix size
+			yPixSize = ((YEV - YSV) * yScal)/PixHeight
+			XSV = XEV - ((yPixSize *PixWidth)/xScal)
+			if(XSV < xStartVoltsFS)
+				XSV = xStartVoltsFS
+				PixWidth = round(((XEV- XSV)*xScal)/yPixSize)
+			endif
+			
+			break
+		case 2:	// Changing X volts end
+			yPixSize = ((YEV - YSV) * yScal)/PixHeight
+			XEV = XSV + ((yPixSize *PixWidth)/xScal)
+			if(XEV > xEndVoltsFS)
+				XEV = xEndVoltsFS
+				PixWidth = round(((XEV- XSV)*xScal)/yPixSize)
+			endif
+			break
+		case 3:	// Changing X pixels
+			yPixSize = ((YEV - YSV) * yScal)/PixHeight
+			PixWidth = round(((XEV- XSV)*xScal)/yPixSize)
+			XEV = XSV + ((yPixSize *PixWidth)/xScal)		// tweak X end volts to make pixels perfectly square
+			break
+		case 4:		//Changing Y-volts Start
+			xPixSize = ((XEV - XSV) * xScal)/PixWidth
+			YSV = YEV - ((xPixSize *PixHeight)/yScal)
+			if(YSV < yStartVoltsFS)
+				YSV = yStartVoltsFS
+				PixHeight = round(((YEV- YSV)*yScal)/xPixSize)
+			endif
+			break
+		case 5:		// Changing Y volts end
+			xPixSize = ((XEV - XSV) * xScal)/PixWidth
+			YEV = YSV + ((xPixSize *PixHeight)/yScal)
+			if(YEV > yEndVoltsFS)
+				YEV = yEndVoltsFS
+				PixHeight = round(((YEV- YSV)*yScal)/xPixSize)
+			endif
+			break
+		case 6:		//Changing Y-pixels
+			xPixSize = ((XEV - XSV) * xScal)/PixWidth
+			PixHeight = round(((YEV- YSV)*yScal)/xPixSize)
+			YEV = YSV + ((xPixSize * PixHeight)/yScal)		// tweak X end volts to make pixels perfectly square
+			break
+	endswitch
+end
 
 
 // ***************************************************************************************************************************************
@@ -1489,17 +1657,23 @@ Function twoP_TimesSetVarProc(sva) : SetVariableControl
 		case 1: // mouse up
 		case 2: // Enter key
 		case 3: // Live update
-			twoP_TimesSetTimes()
+			twoP_TimesSetTimes(0,"", "")
 			break
 	endswitch
 	return 0
 End
 
+
+
 //*************************************************************************************************************************************
-// This function directly sets the calculated pixel, line, frame, and experiment times based on the settings in the control panel.
-// Called in lots of places other than from setvariable controls, so it makes sense to put the code in a dedicated function
-// Last Modified 2026/09/01 by Jamie Boyd
-Function twoP_TimesSetTimes()
+// Sets the calculated pixel, line, frame, and experiment times based on the settings in the control panel
+// paraameters are set to match extra function format for SISetVar2proc, but none of the arguments are used
+// by calling twoP_TimesSetTimes. 
+// Last Modified 2026/11/24 by Jamie Boyd
+Function twoP_TimesSetTimes (theValue, thePanelName, theControlName)
+	variable theValue
+	string thePanelName
+	string theControlName
 	
 	// Globals for scan timing
 	variable scanMode
@@ -1531,9 +1705,9 @@ Function twoP_TimesSetTimes()
 	if (((FlybackMode > 0) || (scanMode == kLineScan)) && (mod(PixHeight, 2)))
 		PixHeight += 1
 	endif
-	// make sure sizes are adjusted for aspect ratio before calculating times.
+	// make sure sizes are adjusted for square pixels/aspect ratio=1 before calculating times.
 	if(scanmode != kLineScan)
-		twoP_AspectRatio(0)
+		twoP_ImScale_SquareAspect()
 	endif
 	// Rough initial calculation of frame time before nasty tests for even point numbers
 	if(FlybackMode == 0)
@@ -1798,132 +1972,9 @@ Function twoP_TimesTurboCheckProc (toggleVal, controlName)
 			TitleBox turboTitle win= TwoP_Controls, title="Double Bi-Directional"
 			break
 	endSwitch
-	twoP_TimesSetTimes()
+	twoP_TimesSetTimes(0, "", "")
 end
 
-// ***************************************************************************************************************************************
-// ***************************************** Set Aspect Ratio *********************************************************
-// ***************************************************************************************************************************************
-
-
-//*************************************************************************************************************************************
-// disables the control linked to the variable that will be automatically adjusted
-// Last Modified 2025/08/26 by Jamie Boyd
-Function twoP_AspectRatioPopProc(pa) : PopupMenuControl
-	STRUCT WMPopupAction &pa
-
-	switch( pa.eventCode )
-		case 2: // mouse up
-			variable ableState
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Start") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XStartSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X  End") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XEndSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Pix") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixWidSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Start") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YStartSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y End") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YEndSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Pix") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixHeightSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Free") == 0) , 0, 2)
-			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "AspRatSetVar", ableState, 1)
-			break
-	endswitch
-	return 0
-End
-
-
-
-
-//*************************************************************************************************************************************
-//Changing the aspect ratio involves manipulating either pixel width/height or image extent 
-// Last Modified Jul 21 2011 by Jamie
-Function twoP_AspectRatioSetvarProc(sva) : SetVariableControl
-	STRUCT WMSetVariableAction &sva
-
-	switch( sva.eventCode )
-		case 1: // mouse up
-		case 2: // Enter key
-		case 3: // Live update
-			variable self =(cmpStr(sva.ctrlName, "AspRatSetVar") == 0)
-			twoP_AspectRatio(self)
-	endswitch
-	return 0
-End
-
-
-//*************************************************************************************************************************************
-//Changing the aspect ratio involves manipulating either pixel width/height or image extent 
-// Last Modified Jul 21 2011 by Jamie
-Function twoP_AspectRatio(self)
-	variable self
-	// Dont mess around with setting aspect ratio if using Line Scan Mode, as it would be meaningless
-	NVAR ScanModeG = root:packages:twoP:acquire:scanMode
-	variable scanMode=abs(scanModeG)
-	if(scanMode == kLineScan)
-		return 0
-	endif
-	// Global variables
-	NVAR AspectRatio = root:Packages:twoP:acquire:AspectRatio
-	NVAR PixWidth = root:Packages:twoP:acquire:PixWidth
-	NVAR PixHeight = root:Packages:twoP:acquire:PixHeight
-	NVAR XSV = root:Packages:twoP:acquire:XStartVolts
-	NVAR XEV = root:Packages:twoP:acquire:XEndVolts
-	NVAR YSV = root:Packages:twoP:acquire:YStartVolts
-	NVAR YEV =root:Packages:twoP:acquire:YEndVolts
-	
-	NVAR xStartVoltsFS =root:packages:twoP:acquire:xStartVoltsFS
-	NVAR xEndVoltsFS =root:packages:twoP:acquire:xEndVoltsFS
-	NVAR yStartVoltsFS =root:packages:twoP:acquire:yStartVoltsFS
-	NVAR yEndVoltsFS =root:packages:twoP:acquire:yEndVoltsFS
-	
-	// Adjust a value(as chosen in pomenu) to keep aspect ratio constant
-	// NOTE: this code has not been updated for possibility that X magnification is different from Y magnification
-	ControlInfo/w = twoP_Controls AspRatPopUp
-	Switch(V_Value)
-		case 1:	//Changing X-volts start
-			XSV =  XEV - ((Pixwidth *(YEV - YSV))/(PixHeight * AspectRatio))
-			if(XSV < xStartVoltsFS)
-				XSV = xStartVoltsFS
-				PixWidth = round((AspectRatio * pixheight *(XEV - XSV))/(YEV - YSV))
-			endif
-			break
-		case 2:	// Changing X volts end
-			XEV = ((Pixwidth *(YEV - YSV))/(PixHeight * AspectRatio)) + XSV
-			if(XEV > xEndVoltsFS)
-				XEV = xEndVoltsFS
-				PixWidth = round((AspectRatio * pixheight *(XEV - XSV))/(YEV - YSV))
-			endif
-			break
-		case 3:	// CHanging X pixels
-			PixWidth = round((AspectRatio * pixheight *(XEV - XSV))/(YEV - YSV))
-			break
-		case 4:		//Changing Y-volts Start
-			YSV =  YEV -((AspectRatio * PixHeight *(XEV - XSV))/PixWidth)
-			if(YSV < yStartVoltsFS)
-				YSV = yStartVoltsFS
-				pixheight = round(((PixWidth *(yev - ysv))/(AspectRatio *(Xev - XSV))))
-			endif
-			break
-		case 5:		// Changing Y volts end
-			YEV = ((AspectRatio * PixHeight *(XEV - XSV))/ PixWidth) + YSV
-			if(YEV > yEndVoltsFS)
-				YEV = yEndVoltsFS
-				pixheight = round(((PixWidth *(yev - ysv))/(AspectRatio *(Xev - XSV))))
-			endif
-			break
-		case 6:		//Changing Y-pixels
-			pixheight = round(((PixWidth *(yev - ysv))/(AspectRatio *(Xev - XSV))))
-			break
-		Case 7:		// Don't hold aspect ratio constant - just calculate new Aspect Ratio .  This doesn't make sense  when called by aspect ratio setvar, so test for it
-			if(!(self))
-				AspectRatio =((YEV - YSV)/PixHeight)	/((XEV-XSV)/PixWidth)
-			endif
-			break
-	endswitch
-end
 
 
 
@@ -2088,6 +2139,7 @@ Function twoP_LiveMarqueeSetROI()
 	right = V_right
 	top = V_top
 	bottom = V_bottom
+	
 	SetDrawLayer/K ProgFront
 	SetDrawEnv xcoord= bottom,ycoord= left,fillpat= 0,linefgc=(0,0,0),linethick= 3.00
 	DrawRect Left, top, right, bottom
@@ -2176,6 +2228,60 @@ Function twoP_zStackAdjustPopMenuProc(pa) : PopupMenuControl
 	return 0
 End
 
+
+
+Function twoP_zStackProc(Value, panelName, ctrlname)
+	Variable Value
+	String panelName
+	String ctrlName
+
+	// Globals to the z parameters
+	NVAR NumZFrames = root:packages:twoP:Acquire:NumZseriesFrames
+	NVAR ZStepSize = root:packages:twoP:Acquire:ZStepSize
+	NVAR LastZ = root:packages:twoP:Acquire:ZLastZ
+	NVAR FirstZ = root:packages:twoP:Acquire:ZFirstZ
+	// What do we modify ?
+	controlinfo/w=twoP_Controls ZdjustPopMenu
+	variable toMod = V_Value
+	switch(toMod)
+		case 1: // number of Z SLices
+			NumZFrames =  round(((LastZ-FirstZ ) / ZStepSize))
+			// numFrames can not be negative, but stepsize can
+			if(NumZFrames < 0)
+				ZStepSize *= -1
+				NumZFrames *= -1
+			endif
+			NumZFrames += 1
+			break
+		case 2: //Step Size
+			SVAR stageProc = root:packages:twoP:Acquire:stageProc
+			WAVE Properties = $"root:packages:" + stageProc + ":properties"
+			variable ZStepSizeMin = Properties [%res_Z]
+			ZStepSize = round(((LastZ - FirstZ)/NumZFrames)/ZStepSizeMin)*ZStepSizeMin
+			WAVE Properties = $"root:packages:" + stageProc + ":properties"
+			ZStepSize = round(((LastZ - FirstZ)/NumZFrames)/ZStepSizeMin)*ZStepSizeMin
+			LastZ =(NumZFrames * ZStepSize) + FirstZ
+			break
+		case 3: // First Z
+			FirstZ = (NumZFrames * ZStepSize) - LastZ
+			break
+		case 4: //LastZ
+			LastZ =(NumZFrames * ZStepSize) + FirstZ
+			break
+	endswitch
+
+	// Adjust increments for 1st and last z setvariables to stepsize, if stepsize was changed
+	if((cmpstr(ctrlname, "zStepSizeSetvar") == 0) ||(toMod == 2))
+		NVAR ZStepSize = root:packages:twoP:Acquire:ZStepSize
+		GUIPSIsetVar2SetIncrement("twoP_Controls", "zFirstZSetVar", ZStepSize)
+		GUIPSIsetVar2SetIncrement("twoP_Controls", "zLastZSetVar", ZStepSize)
+	endif
+	// Adjust frame time/exp time
+	twoP_TimesSetTimes(0, "", "")
+return 0
+End
+
+
 //*********************************** twoP_zStackSetVarProc *******************************************************************
 // Adjusts Z variables, based on selection in ZdjustPopMenu
 // Last Modified 2026/01/02 by Jamie Boyd - setting stage increment here
@@ -2187,50 +2293,9 @@ Function twoP_zStackSetVarProc(sva) : SetVariableControl
 		//case 2: // Enter key
 		case 3: // Live update
 		case 8: //finish edit
-			// Globals to the z parameters
-			NVAR NumZFrames = root:packages:twoP:Acquire:NumZseriesFrames
-			NVAR ZStepSize = root:packages:twoP:Acquire:ZStepSize
-			NVAR LastZ = root:packages:twoP:Acquire:ZLastZ
-			NVAR FirstZ = root:packages:twoP:Acquire:ZFirstZ
-			// What do we modify ?
-			controlinfo/w=twoP_Controls ZdjustPopMenu
-			variable toMod = V_Value
-			switch(toMod)
-				case 1: // number of Z SLices
-					NumZFrames =  round(((LastZ-FirstZ ) / ZStepSize))
-					// numFrames can not be negative, but stepsize can
-					if(NumZFrames < 0)
-						ZStepSize *= -1
-						NumZFrames *= -1
-					endif
-					NumZFrames += 1
-					break
-				case 2: //Step Size
-					SVAR stageProc = root:packages:twoP:Acquire:stageProc
-					WAVE Properties = $"root:packages:" + stageProc + ":properties"
-					variable ZStepSizeMin = Properties [%res_Z]
-					ZStepSize = round(((LastZ - FirstZ)/NumZFrames)/ZStepSizeMin)*ZStepSizeMin
-					WAVE Properties = $"root:packages:" + stageProc + ":properties"
-					ZStepSize = round(((LastZ - FirstZ)/NumZFrames)/ZStepSizeMin)*ZStepSizeMin
-					LastZ =(NumZFrames * ZStepSize) + FirstZ
-					break
-				case 3: // First Z
-					FirstZ = (NumZFrames * ZStepSize) - LastZ
-					break
-				case 4: //LastZ
-					LastZ =(NumZFrames * ZStepSize) + FirstZ
-					break
-			endswitch
+			 twoP_zStackProc(sva.dval, sva.win, sva.ctrlName)
 			break
 	endswitch
-	// Adjust increments for 1st and last z setvariables to stepsize, if stepsize was changed
-	if((cmpstr(sva.ctrlname, "zStepSizeSetvar") == 0) ||(toMod == 2))
-		NVAR ZStepSize = root:packages:twoP:Acquire:ZStepSize
-		setvariable zFirstZSetVar win = twoP_Controls, limits = {-INF, INF, ZStepSize}
-		setvariable zLastZSetVar win = twoP_Controls, limits = {-INF, INF, ZStepSize}
-	endif
-	// Adjust frame time/exp time
-	twoP_TimesSetTimes()
 	return 0
 End
 
@@ -2272,29 +2337,29 @@ End
 //**************************************** twoP_TriggerSecsProc **************************************************************
 // Updates global string for selected trigger channels
 // Last Modified 2025/07/10 by Jamie Boyd - new channel selection method
-Function twoP_TriggerSecsProc(sva) : SetVariableControl
-	STRUCT WMSetVariableAction &sva
+Function twoP_TriggerSecsProc(theValue, thePanel, ctrlname)
+	variable theValue
+	string thePanel
+	string ctrlname
 
-	if(sva.eventCode ==8 ||sva.eventCode == 1)
-		if(cmpStr(sva.ctrlname, "Trig1SecsSetvar") ==0)
-			NVAR delayFrames = root:packages:twoP:acquire:delayFrames1
-			NVAR delayLines = root:packages:twoP:acquire:delayLines1
-		elseif(cmpStr(sva.ctrlname, "Trig2SecsSetvar") ==0)
-			NVAR delayFrames = root:packages:twoP:acquire:delayFrames2
-			NVAR delayLines = root:packages:twoP:acquire:delayLines2
-		endif
-		NVAR scanMode = root:packages:twoP:acquire:scanMode
-		if(scanMode ==  kTimeSeries)
-			NVAR frameTime = root:packages:twoP:acquire:frameTime
-			delayFrames = round(sva.dval/frameTime)
-			twoP_TimesSetTimes()
-		elseif(scanMode ==  kLineScan)
-			NVAR lineTime = root:packages:twoP:acquire:lineTime				
-			delayLines = round(sva.dval/lineTime)
-			twoP_TimesSetTimes()
-		endif
-			
+	if(cmpStr(ctrlname, "Trig1SecsSetvar") ==0)
+		NVAR delayFrames = root:packages:twoP:acquire:delayFrames1
+		NVAR delayLines = root:packages:twoP:acquire:delayLines1
+	elseif(cmpStr(ctrlname, "Trig2SecsSetvar") ==0)
+		NVAR delayFrames = root:packages:twoP:acquire:delayFrames2
+		NVAR delayLines = root:packages:twoP:acquire:delayLines2
 	endif
+	NVAR scanMode = root:packages:twoP:acquire:scanMode
+	if(scanMode ==  kTimeSeries)
+		NVAR frameTime = root:packages:twoP:acquire:frameTime
+		delayFrames = round(theValue/frameTime)
+		twoP_TimesSetTimes(0, "", "")
+	elseif(scanMode ==  kLineScan)
+		NVAR lineTime = root:packages:twoP:acquire:lineTime				
+		delayLines = round(theValue/lineTime)
+		twoP_TimesSetTimes(0, "", "")
+	endif
+			
 end
 
 
@@ -2824,7 +2889,7 @@ Function twoP_MultiAqDataModePopMenuProc(pa) : PopupMenuControl
 		case 2: // mouse up
 			NVAR multiAqScanMode = root:packages:twoP:acquire:multiAqScanMode
 			multiAqScanMode = pa.popNum
-			twoP_TimesSetTimes()
+			twoP_TimesSetTimes(0, "", "")
 			break
 	endswitch
 	return 0
@@ -3406,18 +3471,19 @@ Function  twoP_ScanStartSingleProc(ba) : ButtonControl
 			NVAR scanMode = root:packages:twoP:Acquire:ScanMode				// one of the different scan types, but NOT multiAq
 			NVAR ScanStartMode = root:packages:twoP:Acquire:ScanStartMode	// set to scan type we are doing, good if tab is changed or for multiAq
 			ScanStartMode = scanMode
-			// For a Z-stack, move to start of stack and set z step size
 			SVAR stageProc = root:packages:twoP:acquire:stageProc
-			if (ScanStartMode == kzSeries)
-				NVAR zFirstZ = root:Packages:twoP:Acquire:ZFirstZ
-				NVAR zstepSize = root:Packages:twoP:Acquire:ZStepSize
-				StagesSetAbsAxis(stageProc, "Z", zFirstZ, kStagesReturnAfter)
-				sleep/S 0.1
-				StageSetIncrement(stageProc, "Z", abs(zStepSize), 1)
-				sleep/S 0.1
-			endif
 			// update stage position for all scan modes.
-			StageUpdate(stageProc,(kXbit + kYbit + kZbit), 1)
+			StageUpdate(stageProc,(kXbit + kYbit + kZbit), kStagesReturnAfter)
+			// For a Z-stack, move to start of stack and set z step size
+			if (ScanStartMode == kzSeries)
+				NVAR zstepSize = root:Packages:twoP:Acquire:ZStepSize
+				StageSetIncrement(stageProc, "Z", abs(zStepSize), kStagesReturnAfter)
+				sleep/S 0.1
+				NVAR zFirstZ = root:Packages:twoP:Acquire:ZFirstZ
+				StagesSetAbsAxis(stageProc, "Z", zFirstZ, kStagesReturnAfter)
+				
+   			endif
+			
 			// Load ScanStruct with settings variables
 			twoP_ScanLoadStruct(s)
 			try
@@ -3586,7 +3652,7 @@ Function twoP_ScanLoadStruct(s)
 	s.imageBoard = imageBoard
 	if(s.scanMode != kEPhysOnly)
 		SVAR selImageChanList = root:packages:twoP:acquire:selImageChanList
-		s.selImageChanList = SelImageChanList
+		s.selImageChanList = SelImageChanList 
 		nChans= itemsInlist(s.selImageChanList, ";")
 		WAVE/T chanList = root:packages:twoP:acquire:imChanList		// from preferences, channel names plus scaling, range, offset info
 		baseName = "root:twoP_Scans:" + s.newScanName +":" +  s.newScanName + "_"	// everything but channel name
@@ -5484,7 +5550,7 @@ end
 // Starts the image board scanning, or waiting for input trigger
 // returns 1 if an error ocurred, else 0
 // ues RTSI lines as a bus to connect sources to destinations they may not otherwise connect to without errors. Like old school 2P version
-// Last Modified:2026/07/31
+// Last Modified:2026/11/09
 Function twoP_InitImageScan(s)
 	STRUCT twoP_ScanStruct &s
 
@@ -5566,7 +5632,7 @@ Function twoP_InitImageScan(s)
 					CtrlNamedBackground tSeriesTask, period =  taskPeriod, burst =0, proc= twoP_timeSeriesBkg, start=(ticks + taskPeriod)
 				else // repeated scan with bkg function
 					sprintf RPTChook, "twoP_timeSeriesHook(\"%s\", %d, %d, %d, %d)", s.onlyChansImage, itemsInList(s.onlyChansImage, ","), s.TSChunkSize, s.TSnumChunks, s.threadGroupID
-					DAQmx_Scan /DEV=s.ImageBoard/BKG=1/CLK={"/" + s.imageBoard + "/RTSI5", 0}/PAUS={ "/" + s.ImageBoard + "/RTSI6", 1,0}/STRT=0 /RPTC/RPTH=RPTChook/ERRH= ScanErrhook WAVES = s.scanWavePath;ABORTONRTE
+					DAQmx_Scan /DEV=s.ImageBoard/BKG=1/CLK={"/" + s.imageBoard + "/RTSI5", 0}/PAUS={ "/" + s.ImageBoard + "/RTSI6", 1,0}/STRT=1/RPTC/RPTH=RPTChook/ERRH= ScanErrhook WAVES = s.scanWavePath;ABORTONRTE
 				endif
 				break
 

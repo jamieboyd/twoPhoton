@@ -1,7 +1,7 @@
 ﻿#pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3				// Use modern global access method and strict wave access
 #pragma DefaultTab={3,20,4}		// Set default tab width in Igor Pro 9 and later
-#pragma version = 2.1  			// Last Modified: 2026/11/08 by Jamie Boyd.
+#pragma version = 2.1  			// Last Modified: 2026/11/12 by Jamie Boyd.
 #pragma IgorVersion = 7
 
 #include "GUIPControls"
@@ -556,7 +556,7 @@ End
 
 // **************************************************************************************************************
 // loads a preferences file and sets global variables for stage procedure
-// Last modified 2026/11/05 by Jamie Boyd 
+// Last modified 2026/11/12 by Jamie Boyd 
 Function twoP_PrefsLoad (prefsFileName)
 	string prefsFileName
 	// make sure path exists
@@ -635,6 +635,7 @@ Function twoP_PrefsLoad (prefsFileName)
 	redimension/n = (numObjs, 5) objWave, objSelWave
 	objSelWave = 2 // editable
 	for (iObj =0; iObj < numObjs; iObj +=1)
+		setdimlabel 0, iobj, $thePrefs.objList[iObj].objName, objWave
 		objWave [iObj] [0] = thePrefs.objList[iObj].objName
 		objWave [iObj] [1] =  num2str (thePrefs.objList[iObj].xScal)
 		objWave [iObj] [2] = num2str(thePrefs.objList[iObj].yScal)
@@ -789,7 +790,7 @@ Function twoP_PrefsTest(makePanel)
 	// ephys board
 	SVAR ePhysBoard = root:packages:twoP:acquire:ePhysBoard
 	if (cmpStr (ePhysBoard, "None") != 0)
-		if (WhichListItem(ePhysBoard, fdaQmx_DeviceNames(), ";") == -1))
+		if (WhichListItem(ePhysBoard, fdaQmx_DeviceNames(), ";") == -1)
 			sprintf tempStr, "The specified ePhys board, \"%s\", is not present in the system.\r", ePhysBoard
 			Doalert 0,tempStr
 		else
