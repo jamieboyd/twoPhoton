@@ -9,8 +9,8 @@
 //*********************************************  twoP_Loader **********************************************************************************************
 
 
-Menu "Data", dynamic
-	Submenu "Packages"
+Menu "Macros", dynamic
+	Submenu "twoP"
 		SelectString ((exists("twoP_ExamineMakeFolder") == 0), "",  "Load twoP LSM"),/Q, TwoPloader(hasXOPs())
 		SelectString((exists("twoP_ZeroGalvos")== 6) , "", "Unload twoP acquire"),/Q, TwoPAqUnloader()
 		SelectString((exists("twoP_PrefsMakePanel") == 0), "", "Edit twoP Acquire Preferences"), /Q, twoP_OnlyPrefs()
