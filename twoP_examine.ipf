@@ -847,13 +847,11 @@ Function twoP_ScanUpdateScanGraph(curScan)
 		variable reSizeByWidth = info.reSizeByWidth
 		if (holdAspect)		// previous scan was not a line scan
 			if (scanMode == kLineScan) // but this scan is
-				GUIPSubWin_SetColPref("twoPscanGraph", 1)
-				GUIPSubWin_setResizeMode ("twoPscanGraph", 1)
+				GUIPSubWin_setResizeMode("twoPscanGraph", 1)
 			endif
 		else					// previous scan was a line scan
 			if (scanMode != kLineScan) // but this scan isn't
-				GUIPSubWin_SetColPref("twoPscanGraph", 0)
-				GUIPSubWin_setResizeMode ("twoPscanGraph", 2 + reSizeByWidth)
+				GUIPSubWin_setResizeMode("twoPscanGraph", 2 + reSizeByWidth)
 			endif
 		endif
 		// remove subwindows that are not selected
@@ -1180,7 +1178,7 @@ Function twoP_ImGraphFillcs(cs, curScan, aChan)
 		endif
 	endif
 	// examine or acquire
-	cs.userVariables [1] = isAcquire // 1 if acquiring new image, else 0
+	cs.userVariables [7] = isAcquire // 1 if acquiring new image, else 0
 	// show ROIs?
 	string roiStr = GUIPListObjs("root:twoP_Scans:" + CurScan, 1, "*avg*",0, "") + GUIPListObjs("root:twoP_Scans:" + CurScan, 1, "*ratio*",0, "")
 	variable iROI, numROIs = itemsinList(roiStr, ";")
@@ -1269,7 +1267,7 @@ end
 // ******************************* twoP_ImGraphNew ****************************************
 // Makes the scangraph of the current scan, starting from scratch
 // Don't call it if scanGraph alreay exists
-// Last Modified 2025/08/04 by Jamie Boyd
+// Last Modified 2026/12/06 by Jamie Boyd
 Function twoP_ImGraphNew(curScan)
 	string curScan
 	// If ScanGraph is open, bring it to the front and exit. 
@@ -1315,24 +1313,22 @@ Function twoP_ImGraphNew(curScan)
 	us.graphTitle = "twoP Scan:" +  curScan
 	if(mode == kLineScan)
 		us.holdAspect =0
-		us.prefMoreCols = 1
+		
 		us.yEnd = yOffset - yPixSize/2
 		us.yStart = us.yStart +(ySize * yPixSize)
 	else
 		us.holdAspect =1
-		us.prefMoreCols = 0
 		us.yStart = yOffset - yPixSize/2
-	us.yEnd = us.yStart +(ySize * yPixSize)
+		us.yEnd = us.yStart +(ySize * yPixSize)
 	endif
+	us.prefMoreCols = kSUBWIN_ADD_COLUMN
 	us.killbehavior = 1
 	us.nSubWins = nChans
 	us.nCols = nChans
 	us.nRows = 1
-	us.reSizeByWidth = 1
+	us.reSizeByWidth = kSUBWIN_RESIZE_BY_HEIGHT
 	us.xStart = xOffset - xPixSize/2
 	us.xEnd = us.xStart +(xSize * xPixSize)
-	
-	
 	// subwin plotting struct
 	STRUCT GUIPSubWin_ContentStruct cs
 	// add channel info
@@ -1350,7 +1346,7 @@ Function twoP_ImGraphNew(curScan)
 	Button fullScaleButton win=twoPscanGraph#controlPanel, pos={418.00,70.00},size={60.00,20.00}
 	// show axes
 	CheckBox showAxesCheck win=twoPscanGraph#controlPanel,pos={371.00,72.00},size={41.00,15.00},proc=twoP_ImGraphShowAxesProc
-	CheckBox showAxesCheck win=twoPscanGraph#controlPanel,title="Axes",value=0
+	CheckBox showAxesCheck win=twoPscanGraph#controlPanel,title="Axes",variable= root:packages:twoP:examine:ShowScanGraphAxes
 	// select channel
 	GroupBox chanGroup win=twoPscanGraph#controlPanel,pos={1.00,1.00},size={505.00,32.00}
 	PopupMenu ScanChansPopmenu win=twoPscanGraph#controlPanel,pos={4.00,8.00},size={60.00,19.00},bodyWidth=60,proc=twoP_ImGraphChansProc
@@ -1473,17 +1469,16 @@ end
 
 //************************************** twoP_ImGraphShowAxesProc ******************************************
 //  Shows/Hides axes for all subwindows
-// Last modified2025/08/04 by Jamie Boyd
+// Last modified 2025/12/06 by Jamie Boyd
 Function twoP_ImGraphShowAxesProc(cba) : CheckBoxControl
 	STRUCT WMCheckboxAction &cba
 
 	switch( cba.eventCode )
 		case 2: // mouse up
-			Variable checked = cba.checked
 			string subWinList = RemoveFromList("controlPanel", childwindowList("twoPscanGraph"), ";", 0)
 			variable iWin, nWins = itemsinlist(subWinList)
 			for(iWin =0; iWin < nWins; iWin +=1)
-				if(checked)
+				if(cba.checked)
 					ModifyGraph/w=$"twoPscanGraph#" + stringfromlist(iWin,subWinList) nticks=5,noLabel=0
 				else
 					ModifyGraph/w=$"twoPscanGraph#" + stringfromlist(iWin,subWinList) nticks=0,noLabel=2
