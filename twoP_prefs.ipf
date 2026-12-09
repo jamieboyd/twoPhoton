@@ -1024,20 +1024,20 @@ Function twoP_PrefsMakePanel()
 	SetVariable PixWidSetVar win=Scan_Settings_Prefs,limits={2,inf,0},value=root:Packages:twoP:Acquire:pixWidthFS
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable PixWidSetVar 0;")
 	SetVariable XStartSetVar win=Scan_Settings_Prefs,pos={87.00,108.00},size={106.00,18.00},title="X Start", fSize=12
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "XStartSetVar", "", kNQminGalvoX, kNQmaxGalvoX, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:xStartVoltsFS", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "XStartSetVar", "", kNQminGalvoX, kNQmaxGalvoX, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:xStartVoltsFS", -1, 1E-3)
 	GUIPTabAddCtrls ("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable XStartSetVar 0;")
 	SetVariable XEndSetVar win=Scan_Settings_Prefs,pos={201.00,108.00},size={106.00,18.00},title="X End",fSize=12
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "XEndSetVar", "", kNQminGalvoX, kNQmaxGalvoX, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:xEndVoltsFS", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "XEndSetVar", "", kNQminGalvoX, kNQmaxGalvoX, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:xEndVoltsFS", -1, 1E-3)
 	GUIPTabAddCtrls ("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable XEndSetVar 0;")
 	SetVariable PixHeightSetVar win=Scan_Settings_Prefs,pos={10.00,130.00},size={70.00,18.00}
 	SetVariable PixHeightSetVar win=Scan_Settings_Prefs,title="Y Pix",fSize=12
 	SetVariable PixHeightSetVar win=Scan_Settings_Prefs,limits={2,inf,0},value=root:Packages:twoP:Acquire:pixHeightFS
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable PixHeightSetVar 0;")
 	SetVariable YStartSetVar win=Scan_Settings_Prefs,pos={87.00,130.00},size={106.00,18.00},title="Y Start", fSize=12
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "YStartSetVar", "", kNQminGalvoY, kNQmaxGalvoY, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:yStartVoltsFS", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "YStartSetVar", "", kNQminGalvoY, kNQmaxGalvoY, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:yStartVoltsFS", -1, 1E-3)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable YStartSetVar 0;")
 	SetVariable YEndSetVar win=Scan_Settings_Prefs, pos={201.00,130.00},size={106.00,18.00},title="Y End", fSize=12
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "YEndSetVar", "", kNQminGalvoY, kNQmaxGalvoY, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:yEndVoltsFS", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "YEndSetVar", "", kNQminGalvoY, kNQmaxGalvoY, 0.1, 0, 5, "V", "root:Packages:twoP:acquire:yEndVoltsFS", -1, 1E-3)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable YEndSetVar 0;")
 	// Objectives
 	GroupBox ObjectivesGroup win=Scan_Settings_Prefs,pos={6.00,157.00},size={305.00,116.00}, fSize=12
@@ -1061,7 +1061,7 @@ Function twoP_PrefsMakePanel()
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "GroupBox ImageScanGroupBox 0;")
 	SetVariable PixTimeSetVar win=Scan_Settings_Prefs,pos={11.00,302.00},size={180.00,18.00},title="Pixel Scan Time", fSize=12
 	SetVariable PixTimeSetVar win=Scan_Settings_Prefs,help={"Sets the time for each pixel which determines the sample clock rate."}
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "PixTimeSetVar", "twoP_PrefsSetTimes", 4E-7, 1E-3, 1E-7, 1, 5, "s", "root:Packages:twoP:acquire:PixTime", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "PixTimeSetVar", "twoP_PrefsSetTimes", 4E-7, 1E-3, 1E-7, 1, 5, "s", "root:Packages:twoP:acquire:PixTime", -1, 1e-9)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl", "Image_Scaling", "SetVariable PixTimeSetVar 0;")
 	SetVariable DutyCycleSetVar win=Scan_Settings_Prefs,pos={200.00,302.00},size={104.00,18.00}, fSize=12
 	SetVariable DutyCycleSetVar win=Scan_Settings_Prefs,format="%g", proc= twoP_PrefsSetTimesProc
@@ -1075,7 +1075,7 @@ Function twoP_PrefsMakePanel()
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable FlybackPropSetVar 0;")
 	SetVariable RotateSetvar win=Scan_Settings_Prefs,pos={11.00,345.00},size={219.00,18.00},title="Bi-Directional Scan Delay ",fSize=12
 	SetVariable RotateSetvar win=Scan_Settings_Prefs,help={"Sets the empirically determined period wherby X-Galvo position lags the X-Galvo signal"}
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "RotateSetvar", "", 0, 1E-3, 1E-7, 1, 5, "s", "root:Packages:twoP:acquire:ScanHeadDelay", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "RotateSetvar", "", 0, 1E-3, 1E-7, 1, 5, "s", "root:Packages:twoP:acquire:ScanHeadDelay", -1, 1E-9)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "Image_Scaling", "SetVariable RotateSetvar 0;")
 	SetVariable minLiveFrameTimeSetVar win=Scan_Settings_Prefs,pos={9.00,370.00},size={215.00,18.00},proc=twoP_PrefsSetTimesProc
 	SetVariable minLiveFrameTimeSetVar win=Scan_Settings_Prefs,title="Minimum Live Frame Time", fSize=12
@@ -1118,7 +1118,7 @@ Function twoP_PrefsMakePanel()
 	PopupMenu ShutterPolarityPopMenu win=Scan_Settings_Prefs,value=#"\"Low;High\"", mode = (shutterOpenLevel +1),popvalue=selectString (shutterOpenLevel, "Low", "High"), disable=1	
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "PopupMenu ShutterPolarityPopMenu 0;")
 	SetVariable shutterDelaySetVar win=Scan_Settings_Prefs,pos={12.00,150.00},size={176.00,18.00},title="Shutter Delay Time",fSize=12,disable=1
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "shutterDelaySetVar", "", 0, 50E-3, 1E-3, 1, 5, "s", "root:Packages:twoP:acquire:shutterDelay", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "shutterDelaySetVar", "", 0, 50E-3, 1E-3, 1, 5, "s", "root:Packages:twoP:acquire:shutterDelay", -1, 1E-06)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "SetVariable shutterDelaySetVar 0;")
 	// ephys device
 	PopupMenu ePhysBoardPopMenu win=Scan_Settings_Prefs,pos={12.00,187.00},size={91.00,19.00},proc=twoP_PrefsSetBoardName
@@ -1129,7 +1129,7 @@ Function twoP_PrefsMakePanel()
 	TitleBox ePhysBoardTitle win=Scan_Settings_Prefs,variable=root:Packages:twoP:Acquire:ePhysBoard, fSize=12, disable=1
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "TitleBox ePhysBoardTitle 0;")
 	SetVariable ephysFreqSetvar win=Scan_Settings_Prefs,pos={12.00,210.00},size={196.00,18.00},title="Sampling Frequency", fSize=12, disable=1
-	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "ephysFreqSetvar", "twoP_PrefsSetEphysMax", 100, 200E3, 10, 1, 5, "Hz", "root:Packages:twoP:acquire:ePhysSampFreq", -1)
+	GUIPSIsetVar2Enable("Scan_Settings_Prefs", "ephysFreqSetvar", "twoP_PrefsSetEphysMax", 100, 200E3, 10, 1, 5, "Hz", "root:Packages:twoP:acquire:ePhysSampFreq", -1, 10)
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "SetVariable ephysFreqSetvar;")
 	// ephys channels
 	GroupBox ePhysGroup win=Scan_Settings_Prefs,pos={6.00,235.00},size={305.00,137.00}
@@ -1172,7 +1172,6 @@ Function twoP_PrefsMakePanel()
 	SetVariable Trig2DurationSetVar win=Scan_Settings_Prefs,limits={-inf,inf,0.0001},value=root:Packages:twoP:acquire:Trig2Duration, disable=1
 	GUIPTabAddCtrls("Scan_Settings_Prefs", "PrefsTabCtrl",  "ePhys_Trigs", "SetVariable Trig2DurationSetVar 0;")
 end
-
 
 
 //*************************************************************************************************************************************

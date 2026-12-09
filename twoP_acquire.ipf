@@ -1,8 +1,8 @@
 #pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3				// Use modern global access method and strict wave access
 #pragma DefaultTab={3,20,4}		// Set default tab width in Igor Pro 9 and later
-#pragma version = 2.1  			// Last Modified: 2026/11/03 by Jamie Boyd.
-#pragma IgorVersion = 7			// Not sure about this. Perhaps some Igor 9isms have slipped in
+#pragma version = 2.1  			// Last Modified: 2026/12/07 by Jamie Boyd.
+#pragma IgorVersion = 8			// Not sure about this. Perhaps some Igor 9isms have slipped in
 
 #include "twoP_Prefs"
 #include "twoP_examine"
@@ -301,7 +301,7 @@ Function twoP_AcquireAddControls()
 	SetVariable PixWidSetVar,limits={2,inf,2},value=root:Packages:twoP:Acquire:PixWidth
 	SetVariable PixWidSetVar help={"Width of the image to be acquired, in pxels. Pixel scaling is determined by X galvo voltage range and objective"}
 	SetVariable PixHeightSetVar,pos={9.00,76.00},size={94.00,18.00},proc=twoP_TimesSetVarProc
-	SetVariable PixHeightSetVar,title="Y Pix",fSize=12
+	SetVariable PixHeightSetVar,title="Y Pix",fSize=12,disable=2
 	SetVariable PixHeightSetVar,limits={2,inf,2},value=root:Packages:twoP:Acquire:PixHeight
 	SetVariable PixHeightSetVar help={"Height of the image to be acquired, in pxels. Pixel scaling is determined by Y galvo voltage range and objective"}
 	GUIPTabAddCtrls("twoP_Controls", "AcquireExamineTab", "Acquire", "Setvariable PixWidSetVar 0;SetVariable PixHeightSetVar 0;")
@@ -312,28 +312,20 @@ Function twoP_AcquireAddControls()
 	NVAR yEndVoltsFS = root:Packages:twoP:Acquire:yEndVoltsFS
 	// x stat
 	SetVariable XStartSetVar,pos={118.00,57.00},size={105.00,18.00},title="X Start",fSize=12
-	//SetVariable XStartSetVar,value=root:Packages:twoP:Acquire:xStartVolts
 	SetVariable XStartSetVar, help={"Minimum value of X galvo voltage during image acquisition, defines position of left edge of image"}
-	//GUIPSIsetVarEnable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarExtraProc", xStartVoltsFS, xEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xStartVolts", -1) 
-	// xend
+	GUIPSIsetVar2Enable("TwoP_Controls", "XStartSetVar", "twoP_TimesSetVarExtraProc",  kNQminGalvoX, kNQmaxGalvoX, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xStartVolts", -1, 1E-3) 
+	// x end
 	SetVariable XEndSetVar,pos={234.00,57.00},size={99.00,18.00},title="X End",fSize=12
-	//SetVariable XEndSetVar,value=root:Packages:twoP:Acquire:xEndVolts
 	SetVariable XEndSetVar, help={"Maximum value of X galvo voltage during image acquisition, defines position of right edge of image"}
-	//GUIPSIsetVarEnable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarExtraProc", xStartVoltsFS, xEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xEndVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "XEndSetVar", "twoP_TimesSetVarExtraProc",  kNQminGalvoX, kNQmaxGalvoX, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:xEndVolts", -1, 1E-3) 
 	// y start
 	SetVariable YStartSetVar,pos={118.00,76.00},size={105.00,18.00},title="Y Start",fSize=12
-	//SetVariable YStartSetVar,value=root:Packages:twoP:Acquire:yStartVolts
 	SetVariable YStartSetVar, help={"Minimum value of Y galvo voltage during image acquisition, defines position of bottom edge of image"}
-	//GUIPSIsetVarEnable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarExtraProc", yStartVoltsFS, yEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yStartVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "YStartSetVar", "twoP_TimesSetVarExtraProc",  kNQminGalvoY, kNQmaxGalvoY, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yStartVolts", -1, 1E-3) 
 	// y end
-	SetVariable YEndSetVar,pos={235.00,76.00},size={98.00,18.00},title="Y End",fSize=12, disable=2
-	//SetVariable YEndSetVar,value=root:Packages:twoP:Acquire:yEndVolts
+	SetVariable YEndSetVar,pos={235.00,76.00},size={98.00,18.00},title="Y End",fSize=12
 	SetVariable YEndSetVar,help={"Maximum value of Y galvo voltage during image acquisition, defines position of top edge of image"}
-	//GUIPSIsetVarEnable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarExtraProc", yStartVoltsFS, yEndVoltsFS, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yEndVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "YEndSetVar", "twoP_TimesSetVarExtraProc",  kNQminGalvoY, kNQmaxGalvoY, 0.05, 1, 5, "V", "root:Packages:twoP:Acquire:yEndVolts", -1, 1E-3) 
 	GUIPTabAddCtrls("twoP_Controls", "AcquireExamineTab", "Acquire", "SetVariable XStartSetVar 0;SetVariable XEndSetVar 0;SetVariable YStartSetVar 0;SetVariable YEndSetVar 2;")
 	// Image sizing controls
 	Button FullScaleButton,pos={7.00,99.00},size={31.00,19.00},proc=twoP_ImScaleSetFullProc
@@ -473,7 +465,7 @@ Function twoP_AcquireAddControls()
 	SetVariable Trig1SecsSetvar,pos={194.00,333.00},size={82.00,18.00},title=" "
 	//SetVariable Trig1SecsSetvar,value=root:Packages:twoP:Acquire:DelaySecs1
 	//GUIPSIsetVarEnable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
-	GUIPSIsetVar2Enable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs1", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "Trig1SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs1", -1, 1E-7) 
 	SetVariable Trig1SecsSetvar disable=1
 	// trigger 2
 	CheckBox Trig2Check,pos={9.00,355.00},size={44.00,15.00},title="Trig 2"
@@ -482,7 +474,7 @@ Function twoP_AcquireAddControls()
 	SetVariable Trig2SecsSetvar,pos={194.00,353.00},size={82.00,18.00},title=" ",fSize=12
 	SetVariable Trig2SecsSetvar,value=root:Packages:twoP:Acquire:DelaySecs2
 	//GUIPSIsetVarEnable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1e-7, 100, frameTime, 1, 0.1e-7, 2, "s")
-	GUIPSIsetVar2Enable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs2", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "Trig2SecsSetvar", "twoP_TriggerSecsProc", 1E-7, 100, 1E-7, 1, 5, "s", "root:Packages:twoP:Acquire:DelaySecs2", -1, 1E-7) 
 	SetVariable Trig2SecsSetvar, disable=1
 	GUIPTabAddCtrlToTabs("twoP_Controls", "SmodeTabControl", "CheckBox Trig1Check", "TSer;Lines;ePhys")
 	GUIPTabAddCtrlToTabs("twoP_Controls", "SmodeTabControl", "CheckBox Trig2Check", "TSer;Lines;ePhys")
@@ -528,7 +520,7 @@ Function twoP_AcquireAddControls()
 	SetVariable LiveRoiTimeSetVar,help={"If doing Live ROIs, this many seconds will be shown in a scrolling graph."}
 	//SetVariable LiveRoiTimeSetVar,value=root:Packages:twoP:Acquire:liveROISecs
 	//GUIPSIsetVarEnable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 1, 0.1e-3, 1, "s")
-	GUIPSIsetVar2Enable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 0, 5, "s", "root:Packages:twoP:Acquire:liveROISecs", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "LiveRoiTimeSetVar", "", 1, 100, 1, 0, 5, "s", "root:Packages:twoP:Acquire:liveROISecs", -1, 0) 
 	CheckBox LroiRatioCheck,pos={33.00,258.00},size={43.00,15.00},title="Ratio"
 	CheckBox LroiRatioCheck,fSize=12
 	CheckBox LroiRatioCheck,variable=root:Packages:twoP:Acquire:liveROIRatioCheck
@@ -599,15 +591,15 @@ Function twoP_AcquireAddControls()
 	SetVariable LineScanXStartSetVar,pos={216.00,175.00},size={117.00,18.00},title="X Start",fSize=12
 	SetVariable LineScanXStartSetVar disable =1
 	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSStartVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXStartSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSStartVolts", -1, 1E-04) 
 	SetVariable LineScanXEndSetVar,pos={217.00,198.00},size={117.00,18.00},title="X End",fSize=12
 	SetVariable LineScanXEndSetVar disable=1
 	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetVarProc", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSEndVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanXEndSetVar", "twoP_TimesSetTimes", xStartVoltsFS, xEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSEndVolts", -1, 1E-04) 
 	SetVariable LineScanYSetVar,pos={217.00,219.00},size={117.00,18.00},title="Y",fSize=12
 	SetVariable LineScanYSetVar disable=1
 	//GUIPSIsetVarEnable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetVarProc", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 0, 2, "V")
-	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetTimes", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSYVolts", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "LineScanYSetVar", "twoP_TimesSetTimes", yStartVoltsFS, yEndVoltsFS, 0.1, 0, 5, "V", "root:Packages:twoP:Acquire:LSYVolts", -1, 1E-04) 
 	SetVariable LineScanWidthSetVar,title="X Pix",fSize=12,pos={217.00,241.00},size={118.00,18.00},proc=twoP_TimesSetVarProc
 	SetVariable LineScanWidthSetVar,limits={2,inf,2},value=root:Packages:twoP:Acquire:LSWidth, disable=1
 	SetVariable LineScanPixSizeSetVar,pos={246.00,261.00},size={89.00,18.00}
@@ -647,7 +639,7 @@ Function twoP_AcquireAddControls()
 	SetVariable ePhysOnlyTimeSetVar,title="Duration",fSize=14
 	SetVariable ePhysOnlyTimeSetVar, disable=1
 	//GUIPSIsetVarEnable ("twoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 0.1, 1, "s")
-	GUIPSIsetVar2Enable("TwoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 5, "s", "root:Packages:twoP:acquire:ePhysOnlyTime", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "ePhysOnlyTimeSetVar", "", 1, (2^kNQePhysCounterSize/ePhysSampFreq), 1, 1, 5, "s", "root:Packages:twoP:acquire:ePhysOnlyTime", -1, 1) 
 	GUIPTabAddCtrls("twoP_Controls", "SmodeTabControl", "ePhys", "SetVariable ePhysOnlyTimeSetVar;")
 	// Z ser specific
 	variable minZStepSize, minZ, maxZ
@@ -669,19 +661,19 @@ Function twoP_AcquireAddControls()
 	SetVariable zFirstZSetVar,pos={56.00,222.00},size={115.00,18.00},title="First Z",fSize=12
 	SetVariable zFirstZSetVar,disable =1
 	//GUIPSIsetVarEnable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackSetVarProc", minZ, maxZ, minZStepSize, 0, minZStepSize, 2, "m")
-	GUIPSIsetVar2Enable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZFirstZ", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "zFirstZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZFirstZ", -1, minZStepSize) 
 	// last Z
 	Button LastZButton,pos={11.00,254.00},size={30.00,17.00},proc=twoP_ZStackfirstLastButtonProc, title="Get"
 	Button LastZButton,disable =1
 	SetVariable ZLastZSetVar,pos={58.00,253.00},size={116.00,18.00},title="Last Z", fSize=12
 	SetVariable ZLastZSetVar, disable =1
 	//GUIPSIsetVarEnable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackSetVarProc", minZ, maxZ,  minZStepSize, 0, minZStepSize, 2, "m")
-	GUIPSIsetVar2Enable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZLastZ", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "ZLastZSetVar", "twoP_zStackProc", minZ, maxZ, minZStepSize, 0, 5, "m", "root:Packages:twoP:Acquire:ZLastZ", -1, minZStepSize) 
 	// Z step SIze
 	SetVariable zStepSizeSetvar,pos={38.00,280.00},size={132.00,18.00},title="Step Size ",fSize=12
 	SetVariable zStepSizeSetvar, disable =1
 	//GUIPSIsetVarEnable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackSetVarProc", -INF, INF, minZStepSize, 0, minZStepSize, 2, "m")
-	GUIPSIsetVar2Enable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackProc", -INF, INF, minZStepSize, 1, 5, "m", "root:Packages:twoP:Acquire:zStepSize", -1) 
+	GUIPSIsetVar2Enable("TwoP_Controls", "zStepSizeSetvar", "twoP_zStackProc", -INF, INF, minZStepSize, 1, 5, "m", "root:Packages:twoP:Acquire:zStepSize", -1, minZStepSize) 
 	// number of frames 
 	SetVariable NumZframesSetvar,pos={9.00,304.00},size={148.00,22.00},proc=twoP_zStackSetVarProc
 	SetVariable NumZframesSetvar,title="Z Slices   ",fSize=14
@@ -1540,17 +1532,17 @@ Function twoP_ImScale_AspectPopProc(pa) : PopupMenuControl
 	switch( pa.eventCode )
 		case 2: // mouse up
 			variable ableState
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Start") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "X Start") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XStartSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X  End") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "X  End") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "XEndSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary X Pix") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "X Pix") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixWidSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Start") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Y Start") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YStartSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y End") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Y End") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "YEndSetVar", ableState, 1)
-			ableState = SelectNumber((cmpStr(pa.popStr,  "Vary Y Pix") == 0) , 0, 2)
+			ableState = SelectNumber((cmpStr(pa.popStr,  "Y Pix") == 0) , 0, 2)
 			GUIPTabSetAbleState("twoP_Controls", "AcquireExamineTab", "Acquire;Examine", "PixHeightSetVar", ableState, 1)
 			break
 	endswitch
@@ -6749,12 +6741,6 @@ function twoP_EndScan (isAbort)
 	else
 		Button AqStartButton, win = twoP_Controls,proc= twoP_ScanStartSingleProc
 	endif
-
-	//  switch to examine side of things unless no data, or live scanning, or multiaq
-	if (!((isAbort == 2) || (scanMode == kLiveMode) || (scanMode == kMultiAq)))
-		GUIPTabClick("twoP_Controls", "AcquireExamineTab", "Examine")
-		twoP_ScanAdjustExamineControls(newScanName)
-	endif
 	// things we don't do for live mode
 	if (ScanMode != kLiveMode)
 		// for triggered scans, or for multAq, startTime in scanINfo needs correcting
@@ -7041,7 +7027,6 @@ Function twoP_EndScanErr(scanMode)
 end
 
 
-scanStructStr
 
 STRUCTURE twoP_MultiBkgStruct
 	STRUCT WMBackgroundStruct WMS
