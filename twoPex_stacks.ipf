@@ -1,6 +1,6 @@
 #pragma rtGlobals=3
 #pragma IgorVersion = 6.2
-#pragma version = 2.0		// modification date: 2024/09/20 by Jamie Boyd
+#pragma version = 2.1		// modification date: 2026/12/10 by Jamie Boyd
 
 #include "twoP_threeD"
 
@@ -8,12 +8,12 @@
 //------------------------------- Code for The Stacks tab on the 2P Examine TabControl--------------------------------------------
 //******************************************************************************************************
 
-// function for adding  the Stacks tab.
+// function for adding the Stacks tab.
 Function TwoPexStacks_add (able)
 	variable able
 	
 	// Globals for Stacks Tab
-	string/G root:Packages:twoP:examine:StacksSelChan
+	string/G root:Packages:twoP:examine:StacksSelChans
 	variable/G root:packages:twoP:examine:ProjStartFrame
 	variable/G root:packages:twoP:examine:ProjEndFrame
 	variable/G root:packages:twoP:examine:ProjMode =0
@@ -30,13 +30,13 @@ Function TwoPexStacks_add (able)
 	PopupMenu StackChansPopmenu, win =twoP_Controls,disable = able
 	PopupMenu StackChansPopmenu, win =twoP_Controls,mode=0,value=#"twoP_ScanListImChans()"
 	TitleBox SelStacksChansTitle, win =twoP_Controls,pos={73.00,417.00},size={19.00,15.00},fSize=12,frame=0
-	TitleBox SelStacksChansTitle, win =twoP_Controls,variable=root:Packages:twoP:examine:StacksSelChan
+	TitleBox SelStacksChansTitle, win =twoP_Controls,variable=root:Packages:twoP:examine:StacksSelChans
 	TitleBox SelStacksChansTitle, win =twoP_Controls, disable=able
 	GUIPTabAddCtrls ("twoP_Controls", "ExamineTabCtrl", "Stacks","PopupMenu StackChansPopmenu 0;TitleBox SelStacksChansTitle 0;",applyAbleState=0)
 	// Projections
 	GroupBox ProjectionsGroup, win =twoP_Controls, pos={7.00,443.00},size={327.00,100.00},title="Projections",fSize=12,frame=0
 	GroupBox ProjectionsGroup, win =twoP_Controls, disable=able
-	Button ProjectImageButton, win =twoP_Controls,pos={13.00,463.00},size={51.00,20.00},proc=NQ_ProjectImageProc,title="Proj"
+	Button ProjectImageButton, win =twoP_Controls,pos={13.00,463.00},size={51.00,20.00},proc=twoPstacks_ProjectImageProc,title="Proj"
 	Button ProjectImageButton, win =twoP_Controls, disable = able
 	GUIPTabAddCtrls ("twoP_Controls", "ExamineTabCtrl", "Stacks","GroupBox ProjectionsGroup 0;Button ProjectImageButton 0;",applyAbleState=0)
 	SetVariable StacksProjStartSetvariable, win =twoP_Controls, pos={75.00,465.00},size={76.00,18.00},proc=NQ_StackPosSetVarProc
@@ -104,15 +104,12 @@ Function TwoPexStacks_add (able)
 	PopupMenu FilterWidthPopUp, win =twoP_Controls,mode=1,popvalue="3",value=#"\"3;5;7;9;11;13;15;\""
 	PopupMenu FilterWidthPopUp, win =twoP_Controls,disable=able
 	GUIPTabAddCtrls ("twoP_Controls", "ExamineTabCtrl", "Stacks","PopupMenu FilterTypePopUp 0;PopupMenu FilterWidthPopUp 0;",applyAbleState=0)
-	PopupMenu FilterPassesPopUp, win =twoP_Controls,pos={272.00,565.00},size={53.00,20.00},title="X"
-	PopupMenu FilterPassesPopUp, win =twoP_Controls,mode=1,popvalue="1",value=#"\"1;2;3;4;5\"",fSize=12
-	PopupMenu FilterPassesPopUp, win =twoP_Controls,disable=able
 	CheckBox FIltNewScanCheck, win =twoP_Controls,pos={11.00,593.00},size={74.00,16.00}
 	CheckBox FIltNewScanCheck, win =twoP_Controls,title="New Scan"
 	CheckBox FIltNewScanCheck, win =twoP_Controls,help={"If checked, a filtered wave will be placed in a new scan folder with the given name, else the original wave will be overwritten"}
 	CheckBox FIltNewScanCheck, win =twoP_Controls,fSize=12,value=1
 	CheckBox FIltNewScanCheck, disable=able
-	GUIPTabAddCtrls ("twoP_Controls", "ExamineTabCtrl", "Stacks","PopupMenu FilterPassesPopUp 0;CheckBox FIltNewScanCheck 0;",applyAbleState=0)
+	GUIPTabAddCtrls ("twoP_Controls", "ExamineTabCtrl", "Stacks","CheckBox FiltNewScanCheck 0;",applyAbleState=0)
 	SetVariable StacksfiltOutNameSetvar, win =twoP_Controls,pos={89.00,592.00},size={175.00,18.00}
 	SetVariable StacksfiltOutNameSetvar, win =twoP_Controls,value=root:Packages:twoP:examine:FiltOutName
 	SetVariable StacksfiltOutNameSetvar, win =twoP_Controls,title="name",fSize=12
@@ -128,15 +125,19 @@ end
 
 
 // ***********************************************************************************
-// sets channel tto project or filter
+// sets channel to project or filter
 // Last Modified: 2025/09/20 by Jamie Boyd
 Function twoP_StacksChansPopMenuProc(pa) : PopupMenuControl
 	STRUCT WMPopupAction &pa
 
 	switch( pa.eventCode )
 		case 2: // mouse up
-			SVAR theChan = root:Packages:twoP:examine:StacksSelChan
-			theChan = pa.popStr
+			SVAR selChans =  root:Packages:twoP:examine:StacksSelChans
+			if(FindListItem(pa.popStr, selChans, ",") > -1)  // removing a channel
+				selChans = sortList(removeFromList(pa.popStr, selChans, ","), ",")
+			else
+				selChans = sortList(addlistItem(pa.popStr, selChans, ","), ",") // adding a channel
+			endif
 			break
 		case -1: // control being killed
 			break
@@ -208,8 +209,8 @@ End
 
 //******************************************************************************************************
 // Makes either a Maximum Intensity Projection or an Average Intensity Projection over a range of Framed for a 3D scan
-// Last modified 2016/11/20 by Jamie Boyd
-Function NQ_ProjectImageProc(ba) : ButtonControl
+// Last modified 2016/12/10 by Jamie Boyd - fixed bug in maximum projection - we were actually making a minimum projection
+Function twoPstacks_ProjectImageProc(ba) : ButtonControl
 	STRUCT wmbuttonAction &ba
 	
 	switch( ba.eventCode )
@@ -223,11 +224,13 @@ Function NQ_ProjectImageProc(ba) : ButtonControl
 				return 1
 			endif
 			// Check what to do
-			SVAR projChan = root:Packages:twoP:examine:StacksSelChan
-			if (cmpstr (projChan, "") ==0)
+			SVAR projChans = root:Packages:twoP:examine:StacksSelChans
+			if (cmpstr (projChans, "") ==0)
 				doAlert 0, "First choose a channel to for which to make the projection."
 				return 1
 			endif
+			string projChan, outWaveName
+			variable iChan, nChans = itemsinlist(projChans, ",")
 			NVAR startFrame = root:packages:twoP:examine:ProjStartFrame
 			NVAR endFrame = root:packages:twoP:examine:ProjEndFrame
 			SVAR outName = root:packages:twoP:examine:ProjOutName
@@ -246,21 +249,30 @@ Function NQ_ProjectImageProc(ba) : ButtonControl
 				doAlert 0, "Last Frame must be greater than First Frame."
 				return 0
 			endif
-			string outWaveName = outName + "_" +  num2str(startFrame) + "_" +  num2str (endFrame) + "_" + projChan
-			WAVE scanWave = $"root:twoP_Scans:" + curScan + ":" + curScan + "_" + projChan
-			// make a 2D image wave to hold results of project image
-			make/o/y=(wavetype (scanWave))/n= ((dimsize (scanWave,0)), (dimsize (scanWave, 1))) $"root:twoP_Scans:" + curScan + ":" + outWaveName
-			WAVE projWave =$"root:twoP_Scans:" + curScan + ":" + outWaveName
-			SetScale/P x (dimOffset (scanWave, 0)), (dimDelta (scanWave, 0)), "m", projWave
-			SetScale/P Y (dimOffset (scanWave, 1)), (dimDelta (scanWave, 1)), "m", projWave
-			if (isMax)
-				ProjectSpecFrames (scanWave, startFrame, endFrame, projwave, 0, 2, 0)
-				note projWave "ProjType:Max\rstartFrame:" + num2str (startFrame) + "\r" + "endFrame:" + num2str (endFrame) + "\r"
-			else
-				KalmanSpecFrames (scanWave, startframe, endframe, projwave, 0,16)
-				note projWave "ProjType:Avg\rstartFrame:" + num2str (startFrame) + "\r" + "endFrame:" + num2str (endFrame) + "\r"
-			endif
-
+			
+			// iterate through channels
+			for (iChan = 0; iChan < nChans; iChan +=1)
+				projChan = stringFromList(iChan, projChans, ",")
+				if (isMax)
+					outWaveName = outName + "_" +  num2str(startFrame) + "_" +  num2str (endFrame) + "_MAX_" + projChan
+					WAVE scanWave = $"root:twoP_Scans:" + curScan + ":" + curScan + "_" + projChan
+				else
+					outWaveName = outName + "_" +  num2str(startFrame) + "_" +  num2str (endFrame) + "_AVG_" + projChan
+					WAVE scanWave = $"root:twoP_Scans:" + curScan + ":" + curScan + "_" + projChan
+				endif
+				// make a 2D image wave to hold results of project image
+				make/o/y=(wavetype (scanWave))/n= ((dimsize (scanWave,0)), (dimsize (scanWave, 1))) $"root:twoP_Scans:" + curScan + ":" + outWaveName
+				WAVE projWave =$"root:twoP_Scans:" + curScan + ":" + outWaveName
+				SetScale/P x (dimOffset (scanWave, 0)), (dimDelta (scanWave, 0)), "m", projWave
+				SetScale/P Y (dimOffset (scanWave, 1)), (dimDelta (scanWave, 1)), "m", projWave
+				if (isMax)
+					ProjectSpecFrames (scanWave, startFrame, endFrame, projwave, 0, 2, 1)
+					note projWave "ProjType:Max\rstartFrame:" + num2str (startFrame) + "\r" + "endFrame:" + num2str (endFrame) + "\r"
+				else
+					ProjectSpecFrames (scanWave, startFrame, endFrame, projwave, 0, 2, 2)
+					note projWave "ProjType:Avg\rstartFrame:" + num2str (startFrame) + "\r" + "endFrame:" + num2str (endFrame) + "\r"
+				endif
+			endfor
 			break
 	endSwitch
 	return 0
@@ -306,7 +318,7 @@ end
 //******************************************************************************************************
 // Displays a projection Image from the current scan
 // Last modified Jul 15 2010 by Jamie Boyd
-Function NQ_DisplayProjectImProc (pa) : PopupMenuControl
+Function NQ_DisplayProjectImProc(pa) : PopupMenuControl
 	STRUCT WMPopupAction &pa
 
 	switch( pa.eventCode )
