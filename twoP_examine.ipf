@@ -1,7 +1,7 @@
 #pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3				// Use modern global access method and strict wave access
 #pragma DefaultTab={3,20,4}		// Set default tab width in Igor Pro 9 and later
-#pragma version = 2.1  			// Last Modified: 2026/09/14 by Jamie Boyd.
+#pragma version = 2.1  			// Last Modified: 2026/12/16 by Jamie Boyd.
 #pragma IgorVersion = 7			// Not sure about this. Perhaps some Igor 9isms have slipped in
 
 #include <SaveRestoreWindowCoords>
@@ -3917,6 +3917,12 @@ Function twoP_MovieDisplayFrame(sa) : SliderControl
 				// if mouse up AND shift is held, do an Average(T series) or a Max Projection(zSeries) over the range from mouse down to mouse up
 			elseif((sa.eventCode & 4) &&(sa.eventMod & 2))
 				NVAR FrameSliderStart = root:packages:twoP:examine:FrameSliderStart
+				NVAR/Z ProjStartFrame = root:packages:twoP:examine:ProjStartFrame
+				NVAR/Z ProjEndFrame = root:packages:twoP:examine:ProjEndFrame
+				if ((NVAR_Exists(ProjStartFrame)) && (NVAR_Exists(ProjEndFrame)))
+					ProjStartFrame = FrameSliderStart
+					ProjEndFrame = curVal
+				endif
 				variable mode = NumberByKey("mode", scanStr , "=", "\r")
 				if(mode == kZSeries)
 					variable stepSize = numberbyKey("zStepSize", scanStr, "=", "\r")
