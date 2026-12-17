@@ -1172,43 +1172,42 @@ function ThreeDslicer_RGB_Show(theScan, selDims)
 		WAVE theRGB= theWaves[%X]
 		WAVE theSlice = theWaves[%RX]
 		if (hasR)
-			theRGB [*] [*] [0] = (theSlice[p][q] - firstRed) * redSlope
+			theRGB [*] [*] [0] = min (65535, max (0, (theSlice[p][q] - firstRed)) * redSlope)
 		endif
 		if (hasG)
-			theRGB [*] [*] [1] = (theSlice[p][q] - firstGreen) * greenSlope
+			theRGB [*] [*] [1] = min (65535, max (0, (theSlice[p][q] - firstGreen)) * greenSlope)
 		endif
 		if (hasB)
-			theRGB [*] [*] [2] = (theSlice[p][q] - firstBlue) * blueSlope
+			theRGB [*] [*] [2] = min (65535, max (0, (theSlice[p][q] - firstBlue)) * blueSlope)
 		endif
 	endif
 	if (selDims & 2) // doing Y slice
 		WAVE theRGB= theWaves[%Y]
 		WAVE theSlice = theWaves[%RY]
 		if (hasR)
-			theRGB [*] [*] [0] = (theSlice[p][q] - firstRed) * redSlope
+			theRGB [*] [*] [0] =min (65535, max(0, (theSlice[p][q] - firstRed)) * redSlope)
 		endif
 		if (hasG)
-			theRGB [*] [*] [1] = (theSlice[p][q] - firstGreen) * greenSlope
+			theRGB [*] [*] [1] = min (65535, max (0, (theSlice[p][q] - firstGreen)) * greenSlope)
 		endif
 		if (hasB)
-			theRGB [*] [*] [2] = (theSlice[p][q] - firstBlue) * blueSlope
+			theRGB [*] [*] [2] = min (65535, max (0, (theSlice[p][q] - firstBlue)) * blueSlope)
 		endif
 	endif
 	if(selDims & 4) // doing Z slice
 		WAVE theRGB= theWaves[%Z]
 		WAVE theSlice = theWaves[%RZ]
 		if (hasR)
-			theRGB [*] [*] [0] = (theSlice[p][q] - firstRed) * redSlope
+			theRGB [*] [*] [0] = min (65535, max (0, (theSlice[p][q] - firstRed)) * redSlope)
 		endif
 		if (hasG)
-			theRGB [*] [*] [1] = (theSlice[p][q] - firstGreen) * greenSlope
+			theRGB [*] [*] [1] = min (65535, max (0, (theSlice[p][q] - firstGreen)) * greenSlope)
 		endif
 		if (hasB)
-			theRGB [*] [*] [2] = (theSlice[p][q] - firstBlue) * blueSlope
+			theRGB [*] [*] [2] = min (65535, max (0, (theSlice[p][q] - firstBlue)) * blueSlope)
 		endif
 	endif
 end
-
 
 
 
